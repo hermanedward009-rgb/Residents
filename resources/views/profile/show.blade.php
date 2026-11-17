@@ -1,0 +1,55 @@
+@extends('layouts.app')
+@section('page-title', 'My Profile')
+@section('content')
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card card-portal text-center p-4">
+            <img src="{{ $user->avatarUrl() }}" class="rounded-circle mx-auto mb-3" width="120" height="120" alt="">
+            <h2 class="h5 fw-bold resident-name">{{ $user->displayName() }}</h2>
+            <p class="resident-meta mb-2">{{ $user->roomLabel() }}</p>
+            <span class="badge {{ $user->approval_status === 'approved' ? 'status-verified' : 'status-pending' }}">{{ ucfirst($user->approval_status) }}</span>
+            <p class="small text-muted mt-3 mb-0">Registered {{ $user->created_at->format('M j, Y') }}</p>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card card-portal p-4 mb-4">
+            <h3 class="h6 fw-bold mb-3">Edit information</h3>
+            <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+                @csrf @method('PUT')
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label">Full name</label><input name="name" class="form-control" value="{{ $user->name }}" required></div>
+                    <div class="col-md-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ $user->email }}" required></div>
+                    <div class="col-md-6"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ $user->phone }}" required></div>
+                    <div class="col-md-6"><label class="form-label">New profile picture</label><input type="file" name="profile_picture" class="form-control" accept="image/*"></div>
+                </div>
+                <button class="btn btn-navy mt-3">Save changes</button>
+            </form>
+        </div>
+        <div class="card card-portal p-4">
+            <h3 class="h6 fw-bold mb-3">My cleaning days</h3>
+            @if($mySchedules->isEmpty())
+                <p class="text-muted mb-0">No cleaning days assigned to your room yet.</p>
+            @else
+                <ul class="list-group list-group-flush">
+                    @foreach($mySchedules as $s)
+                        <li class="list-group-item px-0">{{ $s->dayName() }} @if($s->notes)— {{ $s->notes }}@endif</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </div>
+</div>
+<div class="card card-portal mt-4">
+    <div class="card-header bg-white fw-bold">Block L cleaning timetable</div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Day</th><th>Area</th><th>Responsible</th><th>Notes</th></tr></thead>
+            <tbody>
+                @foreach($schedules as $s)
+                    <tr><td>{{ $s->dayName() }}</td><td>{{ $s->facilityLabel() }}</td><td class="resident-name">{{ $s->responsibleNames() }}</td><td>{{ $s->notes ?? '—' }}</td></tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>
+</div>
+@endsection

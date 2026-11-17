@@ -1,0 +1,50 @@
+@extends('layouts.app')
+@section('page-title', 'Verify electricity')
+@section('content')
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card card-portal p-4">
+            <h3 class="h6 fw-bold">Contribution settings</h3>
+            <form method="POST" action="{{ route('admin.electricity.settings') }}">
+                @csrf
+                <div class="mb-2"><label class="form-label small">Amount (TZS)</label><input type="number" step="1" name="contribution_amount" class="form-control" value="{{ $settings?->contribution_amount }}"></div>
+                <div class="mb-2"><label class="form-label small">Period start</label><input type="date" name="period_start" class="form-control" value="{{ $settings?->period_start?->format('Y-m-d') }}"></div>
+                <div class="mb-2"><label class="form-label small">Period end (deadline)</label><input type="date" name="period_end" class="form-control" value="{{ $settings?->period_end?->format('Y-m-d') }}"></div>
+                <div class="mb-2"><label class="form-label small">Notes</label><textarea name="notes" class="form-control" rows="2">{{ $settings?->notes }}</textarea></div>
+                <button class="btn btn-navy btn-sm">Save settings</button>
+            </form>
+        </div>
+    </div>
+</div>
+<div class="table-responsive card card-portal">
+    <table class="table mb-0">
+        <thead><tr><th>Resident</th><th>Room</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        @foreach($payments as $p)
+            <tr>
+                <td>{{ $p->user->name }}</td>
+                <td>{{ $p->room->label }}</td>
+                <td>{{ number_format($p->amount) }}</td>
+                <td>{{ $p->payment_date->format('Y-m-d') }}</td>
+                <td>{{ $p->status === 'verified' ? 'Paid' : ucfirst($p->status) }}</td>
+                <td>
+                    @if($p->status === 'pending')
+                        <form class="d-inline" method="POST" action="{{ route('admin.electricity.verify', $p) }}">@csrf<button class="btn btn-sm btn-success">Verify</button></form>
+                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reject{{ $p->id }}">Reject</button>
+                        <div class="modal fade" id="reject{{ $p->id }}" tabindex="-1">
+                            <div class="modal-dialog"><form method="POST" action="{{ route('admin.electricity.reject', $p) }}" class="modal-content">@csrf
+                                <div class="modal-header"><h5 class="modal-title">Reject payment</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                                <div class="modal-body"><textarea name="admin_notes" class="form-control" placeholder="Reason (optional)"></textarea></div>
+                                <div class="modal-footer"><button class="btn btn-danger">Reject</button></div>
+                            </form></div>
+                        </div>
+                    @endif
+                    @if($p->receipt_path)<a href="{{ asset('storage/'.$p->receipt_path) }}" target="_blank" class="btn btn-sm btn-link">Receipt</a>@endif
+                </td>
+            </tr>
+        @endforeach
+        </tbody>
+    </table>
+    <div class="card-footer bg-white">{{ $payments->links() }}</div>
+</div>
+@endsection

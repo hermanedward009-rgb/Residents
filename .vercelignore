@@ -1,0 +1,6 @@
+storage/framework/sessions/*
+storage/framework/views/*
+storage/logs/*
+.env
+database/database.sqlite
+tests

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "installCommand": "composer install --no-dev --optimize-autoloader",
+  "buildCommand": "php artisan config:clear && php artisan route:clear && php artisan view:clear",
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.1",
+      "includeFiles": "public/**"
+    }
+  },
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/api/index.php" }
+  ]
+}
