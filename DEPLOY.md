@@ -1,6 +1,18 @@
 # Block L — deploy under **your** accounts
 
-**GitHub:** `hermanedward009-rgb` · **Email:** `hermanedward009@gmail.com` · **Repo:** [`Block_L`](https://github.com/hermanedward009-rgb/Block_L)
+**GitHub:** `hermanedward009-rgb` · **Email:** `hermanedward009@gmail.com` · **Repo:** `Block_L`
+
+## Fresh hosting (November 2026)
+
+| Step | Status |
+|------|--------|
+| Code on GitHub | [`Dmmkuliku/Block_L`](https://github.com/Dmmkuliku/Block_L) (transfer to **`hermanedward009-rgb/Block_L`** pending) |
+| Render blueprint | **`Block_L`** — web service **`block-l-portal-4u87`** |
+| Live URL (when deploy finishes) | **https://block-l-portal-4u87.onrender.com** |
+
+After the first deploy succeeds, set **`APP_URL`** on Render to that exact URL (Environment → edit `APP_URL`, or re-sync blueprint with the correct value), then redeploy once.
+
+Render uses existing Postgres **`block-l-db`** (free tier: one DB per workspace).
 
 Your intended accounts use **hermanedward009@gmail.com** on GitHub, Render, and Vercel.
 
