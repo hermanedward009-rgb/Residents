@@ -4,7 +4,7 @@ services:
     name: block-l-portal
     runtime: docker
     plan: free
-    region: frankfurt
+    region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /up
     envVars:
@@ -36,10 +36,4 @@ services:
         fromDatabase:
           name: block-l-db
           property: connectionString
-
-databases:
-  - name: block-l-db
-    plan: free
-    databaseName: block_l
-    user: block_l
-    ipAllowList: []
+# Postgres already exists in this Render workspace (free tier = one DB).
