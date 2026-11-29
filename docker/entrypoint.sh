@@ -11,7 +11,5 @@ mkdir -p storage/framework/{sessions,views,cache/data}
 php artisan migrate --force --seed
 php artisan portal:ensure-admin
 php artisan storage:link 2>/dev/null || true
-php artisan config:cache
-php artisan route:cache
 
 exec apache2-foreground
