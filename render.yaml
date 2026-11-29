@@ -1,7 +1,7 @@
 # Deploy: Render Dashboard → Blueprints → New Blueprint Instance → connect this repo
 services:
   - type: web
-    name: block-l-portal
+    name: block-l-portal-herman
     runtime: docker
     plan: free
     region: oregon
