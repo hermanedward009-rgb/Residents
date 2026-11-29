@@ -1,5 +1,7 @@
 # Block L — deploy under **your** accounts
 
+**GitHub:** `hermanedward009-rgb` · **Email:** `hermanedward009@gmail.com` · **Repo:** [`Block_L`](https://github.com/hermanedward009-rgb/Block_L)
+
 Your intended accounts use **hermanedward009@gmail.com** on GitHub, Render, and Vercel.
 
 ## Important: CLI on this PC was a different login
@@ -29,13 +31,13 @@ gh auth login
 Create the repo under **your** username (replace `YOUR_GITHUB_USER`):
 
 ```powershell
-gh repo create block-l-residents-portal --public --source=. --remote=origin --push
+gh repo create Block_L --public --source=. --remote=origin --push
 ```
 
 If `origin` already points to `Dmmkuliku/...`, update it:
 
 ```powershell
-git remote set-url origin https://github.com/YOUR_GITHUB_USER/block-l-residents-portal.git
+git remote set-url origin https://github.com/hermanedward009-rgb/Block_L.git
 git push -u origin main
 ```
 
@@ -44,7 +46,7 @@ git push -u origin main
 ### 2. Render — your account
 
 1. Sign in at [render.com](https://render.com) with **GitHub** (the account for **hermanedward009@gmail.com**).
-2. Open: `https://dashboard.render.com/blueprint/new?repo=https://github.com/YOUR_GITHUB_USER/block-l-residents-portal`
+2. Open: `https://dashboard.render.com/blueprint/new?repo=https://github.com/hermanedward009-rgb/Block_L`
 3. **Apply Blueprint** (`render.yaml` → web + Postgres).
 4. Set **APP_URL** to your Render URL, then redeploy.
 
