@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "installCommand": "composer install --no-dev --optimize-autoloader",
+  "installCommand": "php -r \"copy('https://getcomposer.org/installer', 'composer-setup.php');\" && php composer-setup.php --quiet && php composer.phar install --no-dev --optimize-autoloader --no-interaction",
   "buildCommand": "php artisan config:clear && php artisan route:clear && php artisan view:clear",
   "functions": {
     "api/index.php": {
