@@ -9,7 +9,7 @@ services:
     healthCheckPath: /up
     envVars:
       - key: APP_NAME
-        value: Block L Residents Portal
+        value: Residents
       - key: APP_ENV
         value: production
       - key: APP_DEBUG

@@ -2,7 +2,7 @@
 @section('title', 'Sign in')
 @section('content')
 <h2 class="h3 fw-bold mb-1" style="color: var(--navy)">Welcome back</h2>
-<p class="text-muted small mb-4">Sign in with your <strong>10-digit phone</strong> or admin email.</p>
+<p class="text-muted small mb-4">Sign in with your <strong>10-digit phone</strong> or email.</p>
 
 @if(session('status'))
     <div class="alert alert-success small py-2">{{ session('status') }}</div>
@@ -22,7 +22,7 @@
         <label class="form-label fw-semibold" for="login">Phone or email</label>
         <div class="input-group">
             <span class="input-group-text bg-light border-end-0"><i class="bi bi-phone text-muted"></i></span>
-            <input type="text" name="login" id="login" value="{{ old('login') }}" class="form-control border-start-0" placeholder="0712345678 or admin@blockl.local" required autofocus>
+            <input type="text" name="login" id="login" value="{{ old('login') }}" class="form-control border-start-0" placeholder="0712345678" required autofocus>
         </div>
     </div>
     <div class="mb-3">
