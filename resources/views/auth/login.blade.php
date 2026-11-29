@@ -45,10 +45,4 @@
 <hr class="my-4 opacity-25">
 <p class="text-center small text-muted mb-2">New resident?</p>
 <a href="{{ route('register') }}" class="btn btn-outline-success w-100">Register — admin approval required</a>
-
-@if(config('app.debug'))
-    <div class="alert alert-info small mt-3 mb-0">
-        <strong>Admin:</strong> <code>admin@blockl.local</code> / <code>BlockL@Admin2026!</code>
-    </div>
-@endif
 @endsection
