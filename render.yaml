@@ -7,10 +7,6 @@ services:
     region: frankfurt
     dockerfilePath: ./Dockerfile
     healthCheckPath: /up
-    disk:
-      name: block-l-uploads
-      mountPath: /var/www/html/storage
-      sizeGB: 1
     envVars:
       - key: APP_NAME
         value: Block L Residents Portal
