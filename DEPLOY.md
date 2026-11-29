@@ -1,28 +1,70 @@
-# Block L — go live (GitHub + Render + Vercel)
+# Block L — deploy under **your** accounts
 
-## Done for you
+Your intended accounts use **hermanedward009@gmail.com** on GitHub, Render, and Vercel.
 
-- Code pushed: **https://github.com/Dmmkuliku/block-l-residents-portal**
-- **Vercel** project linked to that repo: `block-l-residents-portal` (auto-deploy on push)
-- **Render** blueprint: `render.yaml` (Docker + PostgreSQL)
+## Important: CLI on this PC was a different login
 
-**Recommended live URL:** **Render** (full Laravel, database, uploads).  
-Vercel is optional; Laravel on Vercel still needs a cloud database in the Vercel dashboard.
+When the project was pushed from this machine, the tools were signed in as:
+
+| Service | Who the CLI used | Your intended identity |
+|--------|-------------------|-------------------------|
+| GitHub | `Dmmkuliku` | Your GitHub linked to **hermanedward009@gmail.com** |
+| Vercel | `raymondtungaraza20-1852` | Your Vercel linked to **hermanedward009@gmail.com** |
+
+So the repo and Vercel project may be on the **wrong** GitHub/Vercel user until you sign in with **your** accounts below.
 
 ---
 
-## 1. Render (primary — do this first, ~5 min)
+## Fix (one time)
 
-1. Open: [Create Blueprint from GitHub](https://dashboard.render.com/blueprint/new?repo=https://github.com/Dmmkuliku/block-l-residents-portal)
-2. Sign in with **GitHub** (same account: `Dmmkuliku`).
-3. Review services: **block-l-portal** (web) + **block-l-db** (Postgres).
-4. Click **Apply Blueprint** and wait until the deploy is **Live**.
-5. In the web service → **Environment** → set **APP_URL** to your Render URL (e.g. `https://block-l-portal.onrender.com`).
-6. **Redeploy** once after setting `APP_URL`.
+### 1. GitHub — your account
 
-On first boot the container runs migrations, seeds rooms, and ensures the admin user.
+```powershell
+cd "C:\Users\USER\OneDrive\Desktop\block L"
+gh auth logout
+gh auth login
+# Choose GitHub.com, HTTPS, login in browser with hermanedward009@gmail.com
+```
 
-**Admin login**
+Create the repo under **your** username (replace `YOUR_GITHUB_USER`):
+
+```powershell
+gh repo create block-l-residents-portal --public --source=. --remote=origin --push
+```
+
+If `origin` already points to `Dmmkuliku/...`, update it:
+
+```powershell
+git remote set-url origin https://github.com/YOUR_GITHUB_USER/block-l-residents-portal.git
+git push -u origin main
+```
+
+(Optional) Delete or archive `Dmmkuliku/block-l-residents-portal` if that account is not yours.
+
+### 2. Render — your account
+
+1. Sign in at [render.com](https://render.com) with **GitHub** (the account for **hermanedward009@gmail.com**).
+2. Open: `https://dashboard.render.com/blueprint/new?repo=https://github.com/YOUR_GITHUB_USER/block-l-residents-portal`
+3. **Apply Blueprint** (`render.yaml` → web + Postgres).
+4. Set **APP_URL** to your Render URL, then redeploy.
+
+### 3. Vercel — your account
+
+```powershell
+vercel logout
+vercel login
+# Use hermanedward009@gmail.com in the browser
+```
+
+In the dashboard: **Add New Project** → import **`block-l-residents-portal`** from **your** GitHub (not Dmmkuliku unless that is you).
+
+Production env (minimum): `APP_KEY`, `APP_ENV=production`, `APP_DEBUG=false`, `SESSION_DRIVER=database`, `CACHE_STORE=database`, and a **`DB_URL`** (e.g. Render Postgres external URL).
+
+Prefer **Render** as the main live URL (Laravel + uploads). Vercel is optional.
+
+---
+
+## After deploy — admin
 
 | | |
 |--|--|
@@ -30,36 +72,4 @@ On first boot the container runs migrations, seeds rooms, and ensures the admin 
 | Phone | `0700000000` |
 | Password | `BlockL@Admin2026!` |
 
----
-
-## 2. Vercel (connected to GitHub)
-
-1. Open [Vercel project](https://vercel.com/dmmkuliku/block-l-residents-portal/settings/environment-variables).
-2. Add **Production** variables:
-
-| Variable | Value |
-|----------|--------|
-| `APP_KEY` | Run locally: `php artisan key:generate --show` |
-| `APP_ENV` | `production` |
-| `APP_DEBUG` | `false` |
-| `APP_URL` | Your Vercel URL |
-| `SESSION_DRIVER` | `database` |
-| `CACHE_STORE` | `database` |
-| `DB_CONNECTION` | `pgsql` or `mysql` |
-| `DB_URL` | External DB URL (e.g. Render Postgres **External** URL) |
-
-3. **Deployments** → redeploy latest, or push to `main` on GitHub.
-
-> Profile photos and receipts need persistent storage on Vercel; use Render for production traffic.
-
----
-
-## 3. Local
-
-```bash
-php artisan serve
-```
-
----
-
-Built for Block L · 10 rooms, one community.
+Change the admin password after first login.
