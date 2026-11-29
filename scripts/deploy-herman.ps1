@@ -14,7 +14,11 @@ $remote = "https://github.com/hermanedward009-rgb/$repo.git"
 git remote remove origin 2>$null
 git remote add origin $remote
 
-if (gh repo view "hermanedward009-rgb/$repo" 2>$null) {
+$repoExists = $false
+gh repo view "hermanedward009-rgb/$repo" 1>$null 2>$null
+if ($LASTEXITCODE -eq 0) { $repoExists = $true }
+
+if ($repoExists) {
     git push -u origin main
 } else {
     gh repo create $repo --public --description "Residents — Block L portal" --source=. --remote=origin --push
