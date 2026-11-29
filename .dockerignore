@@ -1,0 +1,15 @@
+.git
+.github
+.env
+.env.*
+vendor
+node_modules
+database/*.sqlite
+storage/logs
+storage/framework/cache
+storage/framework/sessions
+storage/framework/views
+tests
+composer.phar
+.terminals
+.cursor

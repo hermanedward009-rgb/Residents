@@ -7,7 +7,7 @@
     <title>@yield('title') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/portal.css') }}?v=4" rel="stylesheet">
+    <link href="{{ asset('css/portal.css') }}?v=8" rel="stylesheet">
 </head>
 <body class="auth-wrapper d-flex align-items-center justify-content-center p-3">
     <div class="w-100 position-relative" style="max-width: 480px; z-index: 1;">

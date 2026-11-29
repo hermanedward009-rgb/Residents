@@ -19,7 +19,8 @@
                 <div class="row g-3">
                     <div class="col-md-6"><label class="form-label">Full name</label><input name="name" class="form-control" value="{{ $user->name }}" required></div>
                     <div class="col-md-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ $user->email }}" required></div>
-                    <div class="col-md-6"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ $user->phone }}" required></div>
+                    <div class="col-md-6"><label class="form-label">Phone (10 digits)</label><input name="phone" class="form-control" value="{{ $user->phone }}" pattern="\d{10}" maxlength="10" required></div>
+                    <div class="col-12"><label class="form-label">Your status (visible to residents)</label><textarea name="status_note" class="form-control" rows="2" placeholder="e.g. At campus, back Friday…">{{ old('status_note', $user->status_note) }}</textarea></div>
                     <div class="col-md-6"><label class="form-label">New profile picture</label><input type="file" name="profile_picture" class="form-control" accept="image/*"></div>
                 </div>
                 <button class="btn btn-navy mt-3">Save changes</button>

@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Block L Administrator',
                 'password' => 'BlockL@Admin2026!',
-                'phone' => '+255700000000',
+                'phone' => '0700000000',
                 'role' => 'admin',
                 'approval_status' => 'approved',
                 'approved_at' => now(),

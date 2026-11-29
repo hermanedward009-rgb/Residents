@@ -17,7 +17,7 @@ class EnsureAdminUser extends Command
             ['email' => 'admin@blockl.local'],
             [
                 'name' => 'Block L Administrator',
-                'phone' => '+255700000000',
+                'phone' => '0700000000',
                 'role' => 'admin',
                 'approval_status' => 'approved',
                 'approved_at' => now(),

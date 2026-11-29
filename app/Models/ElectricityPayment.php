@@ -9,7 +9,7 @@ class ElectricityPayment extends Model
 {
     protected $fillable = [
         'user_id', 'room_id', 'amount', 'payment_date', 'payment_method',
-        'transaction_reference', 'receipt_path', 'status', 'admin_notes',
+        'transaction_reference', 'meter_token', 'receipt_path', 'status', 'admin_notes',
         'verified_by', 'verified_at',
     ];
 

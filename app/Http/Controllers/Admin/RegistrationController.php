@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
+use App\Models\ChatConversation;
 use App\Models\User;
 use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
@@ -32,6 +33,11 @@ class RegistrationController extends Controller
 
         ActivityLog::record('user_approved', "Approved {$user->name}");
         $notifier->notifyUser($user, 'Account approved', 'Welcome to Block L Residents Portal.', route('dashboard'));
+
+        $group = ChatConversation::where('type', 'group')->first();
+        if ($group && ! $group->participants()->where('users.id', $user->id)->exists()) {
+            $group->participants()->attach($user->id, ['created_at' => now(), 'updated_at' => now()]);
+        }
 
         return back()->with('success', "{$user->name} approved.");
     }

@@ -4,7 +4,7 @@
     Welcome back, {{ auth()->user()->displayName() }}
 @endsection
 @section('content')
-<div class="dashboard-welcome mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+<div class="dashboard-hero dashboard-welcome mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div class="position-relative" style="z-index:1">
         <div class="header-chip mb-2 d-inline-block">Block L · {{ auth()->user()->roomLabel() }}</div>
         <h2 class="h5 fw-bold mb-1">Hello, {{ auth()->user()->displayName() }}</h2>
@@ -28,9 +28,14 @@
         </div>
     </div>
     <div class="col-6 col-lg-4 col-xl-2">
-        <div class="card stat-card p-3">
-            <div class="text-muted small">Members</div>
-            <div class="fs-3 fw-bold" style="color: var(--navy)">{{ $stats['registered_members'] }}</div>
+        <div class="card stat-card stat-card--green p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small">Members</div>
+                    <div class="fs-3 fw-bold" style="color: var(--navy)">{{ $stats['registered_members'] }}</div>
+                </div>
+                <div class="stat-icon stat-icon--success"><i class="bi bi-people-fill"></i></div>
+            </div>
         </div>
     </div>
     <div class="col-6 col-lg-4 col-xl-2">

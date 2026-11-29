@@ -74,14 +74,12 @@ class ElectricityController extends Controller
             'amount' => ['required', 'numeric', 'min:1'],
             'payment_date' => ['required', 'date'],
             'payment_method' => ['required', 'in:Mobile Money,Bank,Cash,Other'],
+            'meter_token' => ['required', 'string', 'max:120'],
             'transaction_reference' => ['nullable', 'string', 'max:120'],
-            'receipt' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:4096'],
+            'receipt' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:6144'],
         ]);
 
-        $receiptPath = null;
-        if ($request->hasFile('receipt')) {
-            $receiptPath = $request->file('receipt')->store('receipts', 'public');
-        }
+        $receiptPath = $request->file('receipt')->store('receipts', 'public');
 
         $payment = ElectricityPayment::create([
             'user_id' => $user->id,
@@ -90,6 +88,7 @@ class ElectricityController extends Controller
             'payment_date' => $validated['payment_date'],
             'payment_method' => $validated['payment_method'],
             'transaction_reference' => $validated['transaction_reference'] ?? null,
+            'meter_token' => $validated['meter_token'],
             'receipt_path' => $receiptPath,
             'status' => 'pending',
         ]);

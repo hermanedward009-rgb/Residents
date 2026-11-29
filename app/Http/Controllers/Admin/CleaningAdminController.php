@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CleaningCompletion;
 use App\Models\CleaningSchedule;
 use App\Models\Room;
+use App\Models\User;
 use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -23,20 +24,58 @@ class CleaningAdminController extends Controller
 
     public function toiletTimetable()
     {
-        $rooms = Room::orderBy('number')->get();
         $days = CleaningSchedule::dayNames();
+        $residents = User::query()
+            ->with('room')
+            ->where('role', 'resident')
+            ->where('approval_status', 'approved')
+            ->orderBy('name')
+            ->get();
+
+        $byDuty = [
+            'toilet_small' => $residents->where('toilet_duty', 'toilet_small')->values(),
+            'toilet_large' => $residents->where('toilet_duty', 'toilet_large')->values(),
+            'unset' => $residents->whereNull('toilet_duty')->values(),
+        ];
 
         $grid = [];
         foreach (CleaningSchedule::TOILET_FACILITIES as $facility) {
             for ($d = 0; $d < 7; $d++) {
                 $grid[$facility][$d] = CleaningSchedule::query()
+                    ->with('resident')
                     ->where('facility', $facility)
                     ->where('day_of_week', $d)
                     ->first();
             }
         }
 
-        return view('admin.cleaning-toilets', compact('rooms', 'days', 'grid'));
+        return view('admin.cleaning-toilets', compact('days', 'grid', 'residents', 'byDuty'));
+    }
+
+    public function syncMemberToiletDuty(Request $request)
+    {
+        $validated = $request->validate([
+            'duties' => ['required', 'array'],
+            'duties.*' => ['nullable', 'in:toilet_small,toilet_large'],
+        ]);
+
+        foreach ($validated['duties'] as $userId => $duty) {
+            $user = User::where('id', $userId)->where('role', 'resident')->first();
+            if (! $user) {
+                continue;
+            }
+
+            $user->update(['toilet_duty' => $duty ?: null]);
+
+            if ($duty === null) {
+                CleaningSchedule::query()
+                    ->whereIn('facility', CleaningSchedule::TOILET_FACILITIES)
+                    ->where('user_id', $user->id)
+                    ->delete();
+            }
+        }
+
+        return back()->with('success', 'Member toilet assignments (small / large) saved.');
     }
 
     public function syncToiletTimetable(Request $request, PortalNotifier $notifier)
@@ -49,12 +88,12 @@ class CleaningAdminController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-            foreach (CleaningSchedule::TOILET_FACILITIES as $facility) {
+                foreach (CleaningSchedule::TOILET_FACILITIES as $facility) {
                 for ($day = 0; $day < 7; $day++) {
-                    $roomId = $validated['timetable'][$facility][$day] ?? null;
+                    $userId = $validated['timetable'][$facility][$day] ?? null;
                     $notes = $validated['notes'][$facility][$day] ?? null;
 
-                    if (! $roomId) {
+                    if (! $userId) {
                         CleaningSchedule::query()
                             ->where('facility', $facility)
                             ->where('day_of_week', $day)
@@ -63,10 +102,25 @@ class CleaningAdminController extends Controller
                         continue;
                     }
 
+                    $resident = User::query()
+                        ->where('id', $userId)
+                        ->where('role', 'resident')
+                        ->where('approval_status', 'approved')
+                        ->first();
+
+                    if (! $resident) {
+                        continue;
+                    }
+
+                    if ($resident->toilet_duty && $resident->toilet_duty !== $facility) {
+                        continue;
+                    }
+
                     CleaningSchedule::updateOrCreate(
                         ['facility' => $facility, 'day_of_week' => $day],
                         [
-                            'room_id' => $roomId,
+                            'user_id' => $resident->id,
+                            'room_id' => $resident->room_id,
                             'notes' => $notes,
                             'sort_order' => $day,
                         ]

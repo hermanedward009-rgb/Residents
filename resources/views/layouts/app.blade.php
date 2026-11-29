@@ -7,10 +7,11 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/portal.css') }}?v=5" rel="stylesheet">
+    <link href="{{ asset('css/portal.css') }}?v=10" rel="stylesheet">
+    <meta name="theme-color" content="#0f2744">
     @stack('styles')
 </head>
-<body
+<body class="portal-app"
     data-notif-feed="{{ route('notifications.feed') }}"
     data-prompt-push="{{ session('prompt_push') ? '1' : '0' }}"
 >
@@ -37,15 +38,16 @@
         <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid me-2"></i>Dashboard</a>
         <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="bi bi-person-circle me-2"></i>Profile</a>
         <a class="nav-link {{ request()->routeIs('electricity.*') ? 'active' : '' }}" href="{{ route('electricity.index') }}"><i class="bi bi-lightning-charge me-2"></i>Electricity</a>
-        <a class="nav-link {{ request()->routeIs('cleaning.*') ? 'active' : '' }}" href="{{ route('cleaning.index') }}"><i class="bi bi-brush me-2"></i>Cleaning</a>
+        <a class="nav-link {{ request()->routeIs('cleaning.index') ? 'active' : '' }}" href="{{ route('cleaning.index') }}"><i class="bi bi-droplet me-2"></i>Toilet schedule</a>
+        <a class="nav-link {{ request()->routeIs('residents.*') || request()->routeIs('chat.*') ? 'active' : '' }}" href="{{ route('chat.index') }}"><i class="bi bi-chat-dots me-2"></i>Residents & chat</a>
         <a class="nav-link {{ request()->routeIs('advice.*') ? 'active' : '' }}" href="{{ route('advice.index') }}"><i class="bi bi-chat-heart me-2"></i>Advice</a>
         <a class="nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}" href="{{ route('announcements.index') }}"><i class="bi bi-megaphone me-2"></i>Announcements</a>
         @if($user?->isAdmin())
             <div class="nav-section-label">Administration</div>
             <a class="nav-link" href="{{ route('admin.registrations') }}"><i class="bi bi-people me-2"></i>Residents</a>
             <a class="nav-link" href="{{ route('admin.electricity') }}"><i class="bi bi-check2-square me-2"></i>Verify Payments</a>
-            <a class="nav-link {{ request()->routeIs('admin.cleaning*') ? 'active' : '' }}" href="{{ route('admin.cleaning') }}"><i class="bi bi-calendar-check me-2"></i>Schedules</a>
-            <a class="nav-link {{ request()->routeIs('admin.cleaning.toilets*') ? 'active' : '' }}" href="{{ route('admin.cleaning.toilets') }}"><i class="bi bi-droplet me-2"></i>Toilet rota</a>
+            <a class="nav-link {{ request()->routeIs('admin.cleaning') && !request()->routeIs('admin.cleaning.toilets*') ? 'active' : '' }}" href="{{ route('admin.cleaning') }}"><i class="bi bi-calendar-check me-2"></i>Room schedules</a>
+            <a class="nav-link {{ request()->routeIs('admin.cleaning.toilets*') ? 'active' : '' }}" href="{{ route('admin.cleaning.toilets') }}"><i class="bi bi-droplet-fill me-2"></i>Manage toilet rota</a>
             <a class="nav-link" href="{{ route('admin.reports') }}"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports</a>
         @endif
     </nav>
@@ -113,7 +115,7 @@
 <nav class="mobile-bottom-nav">
     <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"><i class="bi bi-grid"></i>Home</a>
     <a href="{{ route('electricity.index') }}" class="{{ request()->routeIs('electricity.*') ? 'active' : '' }}"><i class="bi bi-lightning-charge"></i>Power</a>
-    <a href="{{ route('cleaning.index') }}" class="{{ request()->routeIs('cleaning.*') ? 'active' : '' }}"><i class="bi bi-droplet"></i>Clean</a>
+    <a href="{{ route('chat.index') }}" class="{{ request()->routeIs('chat.*') ? 'active' : '' }}"><i class="bi bi-chat-dots"></i>Chat</a>
     <a href="{{ route('advice.index') }}" class="{{ request()->routeIs('advice.*') ? 'active' : '' }}"><i class="bi bi-chat-heart"></i>Advice</a>
     <a href="{{ route('profile.show') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}"><i class="bi bi-person"></i>Me</a>
     <form action="{{ route('logout') }}" method="POST" class="flex-fill d-flex">

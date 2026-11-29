@@ -13,7 +13,8 @@ use Illuminate\Notifications\Notifiable;
 
 #[Fillable([
     'name', 'email', 'password', 'phone', 'room_id', 'profile_picture',
-    'role', 'approval_status', 'approved_at', 'approved_by',
+    'role', 'approval_status', 'status_note', 'toilet_duty', 'approved_at', 'approved_by',
+    'must_reset_password',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -27,6 +28,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'approved_at' => 'datetime',
+            'must_reset_password' => 'boolean',
         ];
     }
 

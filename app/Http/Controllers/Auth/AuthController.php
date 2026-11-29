@@ -12,6 +12,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -26,24 +28,64 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function sendForgotPassword(Request $request)
+    {
+        $validated = $request->validate([
+            'phone' => ['required', 'regex:/^\d{10}$/'],
+        ]);
+
+        $phone = $validated['phone'];
+
+        $user = User::query()->where('phone', $phone)->first();
+
+        if (! $user) {
+            return back()->withErrors(['phone' => 'No account is registered with this phone number.'])->onlyInput('phone');
+        }
+
+        $demoPassword = 'BL'.Str::upper(Str::random(4)).'!'.random_int(10, 99);
+
+        $user->password = $demoPassword;
+        $user->must_reset_password = true;
+        $user->save();
+
+        Log::info('Block L demo SMS password', [
+            'phone' => $phone,
+            'user' => $user->name,
+            'demo_password' => $demoPassword,
+        ]);
+
+        return redirect()->route('login')
+            ->with('status', "A temporary password was sent to {$phone}. Use it to sign in, then you will be asked to choose a new password.")
+            ->with('demo_password_hint', config('app.debug') ? $demoPassword : null);
+    }
+
     public function login(Request $request)
     {
         $validated = $request->validate([
-            'email' => ['required', 'string', 'max:255'],
+            'login' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        $email = strtolower(trim($validated['email']));
+        $login = trim($validated['login']);
         $password = $validated['password'];
 
         $user = User::query()
-            ->whereRaw('LOWER(email) = ?', [$email])
+            ->when(
+                preg_match('/^\d{10}$/', $login),
+                fn ($q) => $q->where('phone', $login),
+                fn ($q) => $q->whereRaw('LOWER(email) = ?', [strtolower($login)])
+            )
             ->first();
 
         if (! $user || ! Hash::check($password, $user->password)) {
             return back()
-                ->withErrors(['email' => 'Invalid email or password. Check your email (not room number) and try again.'])
-                ->onlyInput('email');
+                ->withErrors(['login' => 'Invalid phone/email or password.'])
+                ->onlyInput('login');
         }
 
         Auth::login($user, $request->boolean('remember'));
@@ -52,6 +94,10 @@ class AuthController extends Controller
         if (Hash::needsRehash($user->password)) {
             $user->password = $password;
             $user->save();
+        }
+
+        if ($user->must_reset_password) {
+            return redirect()->route('password.force.show');
         }
 
         if ($user->isAdmin()) {
@@ -109,15 +155,17 @@ class AuthController extends Controller
     public function register(Request $request, RoomRegistrationGuard $guard, PortalNotifier $notifier)
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['required', 'string', 'max:30'],
+            'first_name' => ['required', 'string', 'max:120'],
+            'second_name' => ['required', 'string', 'max:120'],
+            'phone' => ['required', 'regex:/^\d{10}$/', 'unique:users,phone'],
             'room_id' => ['required', Rule::exists('rooms', 'id')],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'profile_picture' => ['nullable', 'image', 'max:2048'],
+            'profile_picture' => ['required', 'image', 'max:4096'],
         ]);
 
-        $validated['email'] = strtolower(trim($validated['email']));
+        $fullName = trim($validated['first_name'].' '.$validated['second_name']);
+        $validated['email'] = strtolower($validated['phone']).'@blockl.resident';
+        unset($validated['first_name'], $validated['second_name']);
 
         $room = Room::findOrFail($validated['room_id']);
         if (! $guard->canRegisterForRoom($room)) {
@@ -130,12 +178,10 @@ class AuthController extends Controller
             ]);
         }
 
-        if ($request->hasFile('profile_picture')) {
-            $validated['profile_picture'] = $request->file('profile_picture')->store('avatars', 'public');
-        }
+        $validated['profile_picture'] = $request->file('profile_picture')->store('avatars', 'public');
 
         $user = User::create([
-            'name' => $validated['name'],
+            'name' => $fullName,
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'room_id' => $validated['room_id'],

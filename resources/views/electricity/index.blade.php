@@ -34,7 +34,7 @@
     <div class="table-responsive">
         <table class="table table-hover table-portal mb-0">
             <thead class="table-light"><tr>
-                <th>Resident</th><th>Room</th><th>Amount (TZS)</th><th>Date</th><th>Method</th><th>Reference</th><th>Status</th>
+                <th>Resident</th><th>Room</th><th>Amount (TZS)</th><th>Date</th><th>Token</th><th>Screenshot</th><th>Status</th>
             </tr></thead>
             <tbody>
             @forelse($payments as $p)
@@ -43,8 +43,8 @@
                     <td>{{ $p->room->label }}</td>
                     <td>{{ number_format($p->amount) }}</td>
                     <td>{{ $p->payment_date->format('Y-m-d') }}</td>
-                    <td>{{ $p->payment_method }}</td>
-                    <td>{{ $p->transaction_reference ?? '—' }}</td>
+                    <td class="font-monospace small">{{ $p->meter_token ?? '—' }}</td>
+                    <td>@if($p->receipt_path)<a href="{{ asset('storage/'.$p->receipt_path) }}" target="_blank" class="btn btn-sm btn-outline-secondary">View</a>@else—@endif</td>
                     <td><span class="badge rounded-pill status-{{ $p->status === 'verified' ? 'verified' : ($p->status === 'rejected' ? 'rejected' : 'pending') }}">{{ $p->status === 'verified' ? 'Paid' : ucfirst($p->status) }}</span></td>
                 </tr>
             @empty

@@ -27,7 +27,8 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'phone' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'regex:/^\d{10}$/', Rule::unique('users')->ignore($user->id)],
+            'status_note' => ['nullable', 'string', 'max:500'],
             'profile_picture' => ['nullable', 'image', 'max:2048'],
         ]);
 
