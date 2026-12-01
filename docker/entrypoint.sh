@@ -6,6 +6,18 @@ if [ -n "$DATABASE_URL" ]; then
   export DB_URL="${DB_URL:-$DATABASE_URL}"
 fi
 
+# Render generateValue APP_KEY is not Laravel-compatible (wrong length).
+# Ensure a valid 32-byte base64 key before bootstrapping the app.
+APP_KEY_OK=$(php -r '
+$key = getenv("APP_KEY") ?: "";
+$raw = str_starts_with($key, "base64:") ? base64_decode(substr($key, 7), true) : $key;
+echo (is_string($raw) && (strlen($raw) === 16 || strlen($raw) === 32)) ? "1" : "0";
+' 2>/dev/null || echo 0)
+if [ "$APP_KEY_OK" != "1" ]; then
+  export APP_KEY="$(php -r 'echo "base64:".base64_encode(random_bytes(32));')"
+  echo "Generated a valid APP_KEY for this instance (previous key was invalid)."
+fi
+
 mkdir -p \
   storage/framework/sessions \
   storage/framework/views \

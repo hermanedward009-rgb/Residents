@@ -26,10 +26,11 @@ services:
         value: database
       - key: FILESYSTEM_DISK
         value: public
+      # Must be a Laravel key: base64: + 32 random bytes. Render generateValue is invalid.
       - key: APP_KEY
-        generateValue: true
-      - key: APP_URL
         sync: false
+      - key: APP_URL
+        value: https://block-l-portal-herman.onrender.com
       - key: DB_CONNECTION
         value: pgsql
       - key: DATABASE_URL
