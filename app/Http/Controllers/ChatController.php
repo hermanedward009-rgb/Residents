@@ -17,8 +17,9 @@ class ChatController extends Controller
         $user = Auth::user();
         $this->ensureGroupChatExists();
 
-        $conversations = $this->conversationsFor($user->id);
+        $conversations = $this->conversationsFor($user);
         $residents = $this->chatableResidents();
+        $residentUnread = $this->directUnreadByResidentId($conversations, $user->id);
 
         $group = $conversations->firstWhere('type', 'group');
         if ($group) {
@@ -27,14 +28,20 @@ class ChatController extends Controller
 
         $active = null;
         $messages = collect();
+        $unreadBeforeOpen = null;
 
-        return view('chat.index', compact('conversations', 'residents', 'active', 'messages', 'user'));
+        return view('chat.index', compact('conversations', 'residents', 'residentUnread', 'active', 'messages', 'user', 'unreadBeforeOpen'));
     }
 
     public function show(ChatConversation $conversation)
     {
         $user = Auth::user();
         abort_unless($this->userBelongsTo($conversation->id, $user->id), 403);
+
+        $unreadBeforeOpen = DB::table('chat_conversation_user')
+            ->where('conversation_id', $conversation->id)
+            ->where('user_id', $user->id)
+            ->value('last_read_at');
 
         $conversation->participants()
             ->updateExistingPivot($user->id, ['last_read_at' => now()]);
@@ -47,11 +54,17 @@ class ChatController extends Controller
             ->sortBy('id')
             ->values();
 
-        $conversations = $this->conversationsFor($user->id);
+        $conversations = $this->conversationsFor($user);
         $residents = $this->chatableResidents();
+        $residentUnread = $this->directUnreadByResidentId($conversations, $user->id);
         $active = $conversation->load(['participants.room']);
+        $conversations->each(function (ChatConversation $conv) use ($conversation) {
+            if ($conv->id === $conversation->id) {
+                $conv->unread_count = 0;
+            }
+        });
 
-        return view('chat.index', compact('conversations', 'residents', 'active', 'messages', 'user'));
+        return view('chat.index', compact('conversations', 'residents', 'residentUnread', 'active', 'messages', 'user', 'unreadBeforeOpen'));
     }
 
     public function openDirect(User $resident)
@@ -148,6 +161,9 @@ class ChatController extends Controller
             ? $this->typingUsers($conversation->id, $user->id)
             : [];
 
+        $conversation->participants()
+            ->updateExistingPivot($user->id, ['last_read_at' => now()]);
+
         return response()->json([
             'messages' => $messages,
             'typing' => $typing,
@@ -168,14 +184,41 @@ class ChatController extends Controller
         return response()->json(['ok' => true]);
     }
 
-    protected function conversationsFor(int $userId)
+    protected function conversationsFor(User $user)
     {
-        return ChatConversation::query()
-            ->whereHas('participants', fn ($q) => $q->where('users.id', $userId))
+        $conversations = ChatConversation::query()
+            ->whereHas('participants', fn ($q) => $q->where('users.id', $user->id))
             ->with(['participants.room'])
             ->withMax('messages as last_message_at', 'created_at')
             ->orderByDesc('last_message_at')
             ->get();
+
+        $conversations->each(function (ChatConversation $conv) use ($user) {
+            $conv->unread_count = $conv->unreadCountForUser($user->id);
+        });
+
+        return $conversations;
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    protected function directUnreadByResidentId($conversations, int $viewerId): array
+    {
+        $map = [];
+
+        foreach ($conversations as $conv) {
+            if ($conv->type !== 'direct') {
+                continue;
+            }
+
+            $otherId = $conv->participants->firstWhere('id', '!=', $viewerId)?->id;
+            if ($otherId) {
+                $map[$otherId] = (int) ($conv->unread_count ?? 0);
+            }
+        }
+
+        return $map;
     }
 
     protected function userBelongsTo(int $conversationId, int $userId): bool

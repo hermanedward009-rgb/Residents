@@ -26,6 +26,29 @@
                 <button class="btn btn-navy mt-3">Save changes</button>
             </form>
         </div>
+        <div class="card card-portal p-4 mb-4">
+            <h3 class="h6 fw-bold mb-2">Change password</h3>
+            <p class="text-muted small mb-3">Use your current password to set a new one. Minimum 8 characters.</p>
+            <form method="POST" action="{{ route('profile.password.update') }}">
+                @csrf
+                @method('PUT')
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label" for="current_password">Current password</label>
+                        <input type="password" name="current_password" id="current_password" class="form-control" required autocomplete="current-password">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="new_password">New password</label>
+                        <input type="password" name="password" id="new_password" class="form-control" required autocomplete="new-password">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="password_confirmation">Confirm new password</label>
+                        <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" required autocomplete="new-password">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-outline-secondary mt-3">Update password</button>
+            </form>
+        </div>
         <div class="card card-portal p-4">
             <h3 class="h6 fw-bold mb-3">My cleaning days</h3>
             @if($mySchedules->isEmpty())

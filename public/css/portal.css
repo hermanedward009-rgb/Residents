@@ -985,6 +985,25 @@ body {
     background: #fff; border-left: 4px solid var(--green);
     box-shadow: inset 0 0 0 1px rgba(34, 197, 94, 0.12);
 }
+.chat-conv-item.has-unread:not(.active) { background: rgba(34, 197, 94, 0.06); }
+.chat-resident-link.has-unread { background: rgba(34, 197, 94, 0.08); }
+.chat-unread-badge {
+    flex-shrink: 0; min-width: 1.35rem; padding: 0.12rem 0.4rem;
+    font-size: 0.68rem; font-weight: 700; line-height: 1.2; text-align: center;
+    color: #fff; background: var(--green, #22c55e); border-radius: 999px;
+}
+.chat-new-divider {
+    display: flex; align-items: center; gap: 0.75rem; margin: 0.35rem 0 1rem;
+    color: var(--green, #16a34a); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.chat-new-divider::before,
+.chat-new-divider::after {
+    content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.45), transparent);
+}
+.chat-bubble-row.chat-unread-msg:not(.mine) .chat-bubble {
+    border-color: rgba(34, 197, 94, 0.35);
+    box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.12), var(--shadow-sm);
+}
 .chat-resident-link { padding: 0.35rem 0.5rem; border-radius: 0.65rem; }
 .chat-resident-link:hover { background: rgba(255, 255, 255, 0.8); }
 .chat-main { min-height: min(74vh, 680px); background: #fff; }

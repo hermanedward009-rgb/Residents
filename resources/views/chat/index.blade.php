@@ -10,8 +10,14 @@
             </div>
             <div class="chat-conv-list">
                 @forelse($conversations as $conv)
-                    <a href="{{ route('chat.show', $conv) }}" class="chat-conv-item {{ $active && $active->id === $conv->id ? 'active' : '' }}">
-                        <div class="fw-semibold small text-truncate">{{ $conv->displayTitleFor($user) }}</div>
+                    @php $unread = (int) ($conv->unread_count ?? 0); @endphp
+                    <a href="{{ route('chat.show', $conv) }}" class="chat-conv-item {{ $active && $active->id === $conv->id ? 'active' : '' }} {{ $unread ? 'has-unread' : '' }}">
+                        <div class="d-flex align-items-center justify-content-between gap-2">
+                            <div class="fw-semibold small text-truncate">{{ $conv->displayTitleFor($user) }}</div>
+                            @if($unread > 0)
+                                <span class="chat-unread-badge" title="{{ $unread }} unread">{{ $unread > 99 ? '99+' : $unread }}</span>
+                            @endif
+                        </div>
                         <div class="text-muted tiny">
                             @if($conv->isGroup())
                                 <i class="bi bi-people-fill"></i> Group
@@ -27,9 +33,13 @@
             <div class="p-3 border-top chat-directory">
                 <div class="small fw-bold mb-2">Start private chat</div>
                 @foreach($residents as $resident)
-                    <a href="{{ route('chat.direct', $resident) }}" class="d-flex align-items-center gap-2 text-decoration-none chat-resident-link mb-2">
+                    @php $dmUnread = (int) ($residentUnread[$resident->id] ?? 0); @endphp
+                    <a href="{{ route('chat.direct', $resident) }}" class="d-flex align-items-center gap-2 text-decoration-none chat-resident-link mb-2 {{ $dmUnread ? 'has-unread' : '' }}">
                         <img src="{{ $resident->avatarUrl() }}" width="32" height="32" class="rounded-circle" loading="lazy" alt="">
-                        <span class="small text-dark">{{ $resident->name }}</span>
+                        <span class="small text-dark flex-grow-1 text-truncate">{{ $resident->name }}</span>
+                        @if($dmUnread > 0)
+                            <span class="chat-unread-badge">{{ $dmUnread > 99 ? '99+' : $dmUnread }}</span>
+                        @endif
                     </a>
                 @endforeach
             </div>
@@ -47,8 +57,17 @@
                      data-poll="{{ route('chat.poll', $active) }}"
                      data-typing="{{ route('chat.typing', $active) }}"
                      data-last="{{ $messages->last()?->id ?? 0 }}">
+                    @php $newDividerShown = false; @endphp
                     @foreach($messages as $msg)
-                        <div class="chat-bubble-row {{ $msg->user_id === $user->id ? 'mine' : '' }}" data-id="{{ $msg->id }}">
+                        @php
+                            $isUnreadMsg = $msg->user_id !== $user->id
+                                && (! $unreadBeforeOpen || $msg->created_at > $unreadBeforeOpen);
+                        @endphp
+                        @if($isUnreadMsg && ! $newDividerShown)
+                            @php $newDividerShown = true; @endphp
+                            <div class="chat-new-divider" role="status"><span>New messages</span></div>
+                        @endif
+                        <div class="chat-bubble-row {{ $msg->user_id === $user->id ? 'mine' : '' }} {{ $isUnreadMsg ? 'chat-unread-msg' : '' }}" data-id="{{ $msg->id }}">
                             @if($msg->user_id !== $user->id)
                                 <img src="{{ $msg->user->avatarUrl() }}" class="chat-avatar" loading="lazy" alt="">
                             @endif

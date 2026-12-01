@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=13" rel="stylesheet">
+    <link href="/css/portal.css?v=14" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
     @stack('styles')
 </head>
@@ -38,6 +38,7 @@
         <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid me-2"></i>Dashboard</a>
         <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="bi bi-person-circle me-2"></i>Profile</a>
         <a class="nav-link {{ request()->routeIs('electricity.*') ? 'active' : '' }}" href="{{ route('electricity.index') }}"><i class="bi bi-lightning-charge me-2"></i>Electricity</a>
+        <a class="nav-link {{ request()->routeIs('internet.*') ? 'active' : '' }}" href="{{ route('internet.index') }}"><i class="bi bi-wifi me-2"></i>Internet</a>
         <a class="nav-link {{ request()->routeIs('cleaning.index') ? 'active' : '' }}" href="{{ route('cleaning.index') }}"><i class="bi bi-droplet me-2"></i>Toilet schedule</a>
         <a class="nav-link {{ request()->routeIs('residents.*') || request()->routeIs('chat.*') ? 'active' : '' }}" href="{{ route('chat.index') }}"><i class="bi bi-chat-dots me-2"></i>Residents & chat</a>
         <a class="nav-link {{ request()->routeIs('advice.*') ? 'active' : '' }}" href="{{ route('advice.index') }}"><i class="bi bi-chat-heart me-2"></i>Advice</a>

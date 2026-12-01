@@ -48,6 +48,7 @@
                 </td>
                 <td><span class="badge status-{{ $user->approval_status === 'approved' ? 'verified' : ($user->approval_status === 'rejected' ? 'rejected' : 'pending') }}">{{ ucfirst($user->approval_status) }}</span></td>
                 <td class="d-flex flex-wrap gap-1">
+                    <a href="{{ route('admin.registrations.edit', $user) }}" class="btn btn-sm btn-outline-primary">Edit</a>
                     @if($user->approval_status === 'pending')
                         <form method="POST" action="{{ route('admin.registrations.approve', $user) }}">@csrf<button class="btn btn-sm btn-success">Approve</button></form>
                         <form method="POST" action="{{ route('admin.registrations.reject', $user) }}">@csrf<button class="btn btn-sm btn-outline-danger">Reject</button></form>

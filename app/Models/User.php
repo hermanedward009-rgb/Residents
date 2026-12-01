@@ -47,6 +47,11 @@ class User extends Authenticatable
         return $this->hasMany(ElectricityPayment::class);
     }
 
+    public function internetPayments(): HasMany
+    {
+        return $this->hasMany(InternetPayment::class);
+    }
+
     public function advicePosts(): HasMany
     {
         return $this->hasMany(AdvicePost::class);

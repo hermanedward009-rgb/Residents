@@ -9,13 +9,14 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\AdviceController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CleaningController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ElectricityController;
+use App\Http\Controllers\InternetController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\Auth\PasswordResetController;
-use App\Http\Controllers\ChatController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ResidentDirectoryController;
 use Illuminate\Support\Facades\Route;
@@ -48,10 +49,15 @@ Route::middleware(['auth', 'approved', 'password.changed'])->group(function () {
 
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
 
     Route::get('/electricity', [ElectricityController::class, 'index'])->name('electricity.index');
     Route::get('/electricity/submit', [ElectricityController::class, 'create'])->name('electricity.create');
     Route::post('/electricity', [ElectricityController::class, 'store'])->name('electricity.store');
+
+    Route::get('/internet', [InternetController::class, 'index'])->name('internet.index');
+    Route::get('/internet/submit', [InternetController::class, 'create'])->name('internet.create');
+    Route::post('/internet', [InternetController::class, 'store'])->name('internet.store');
 
     Route::get('/advice', [AdviceController::class, 'index'])->name('advice.index');
     Route::post('/advice', [AdviceController::class, 'store'])->name('advice.store');
@@ -84,6 +90,9 @@ Route::middleware(['auth', 'approved', 'password.changed', 'admin'])->prefix('ad
     Route::delete('/notifications', [AdminDashboardController::class, 'clearNotifications'])->name('notifications.clear');
 
     Route::get('/registrations', [RegistrationController::class, 'index'])->name('registrations');
+    Route::get('/registrations/{user}/edit', [RegistrationController::class, 'edit'])->name('registrations.edit');
+    Route::put('/registrations/{user}', [RegistrationController::class, 'update'])->name('registrations.update');
+    Route::put('/registrations/{user}/password', [RegistrationController::class, 'updatePassword'])->name('registrations.password');
     Route::post('/registrations/{user}/approve', [RegistrationController::class, 'approve'])->name('registrations.approve');
     Route::post('/registrations/{user}/reject', [RegistrationController::class, 'reject'])->name('registrations.reject');
     Route::post('/registrations/{user}/deactivate', [RegistrationController::class, 'deactivate'])->name('registrations.deactivate');

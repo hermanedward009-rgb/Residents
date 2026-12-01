@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 class ChatConversation extends Model
 {
@@ -47,5 +48,18 @@ class ChatConversation extends Model
         $other = $this->participants->firstWhere('id', '!=', $viewer->id);
 
         return $other?->nameWithRoomHint() ?? 'Direct message';
+    }
+
+    public function unreadCountForUser(int $userId): int
+    {
+        $lastRead = DB::table('chat_conversation_user')
+            ->where('conversation_id', $this->id)
+            ->where('user_id', $userId)
+            ->value('last_read_at');
+
+        return $this->messages()
+            ->where('user_id', '!=', $userId)
+            ->when($lastRead, fn ($q) => $q->where('created_at', '>', $lastRead))
+            ->count();
     }
 }
