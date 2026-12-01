@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="{{ asset('css/portal.css') }}?v=10" rel="stylesheet">
+    <link href="{{ asset('css/portal.css') }}?v=12" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
     @stack('styles')
 </head>

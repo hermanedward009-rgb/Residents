@@ -80,6 +80,8 @@ Route::middleware(['auth', 'approved', 'password.changed'])->group(function () {
 
 Route::middleware(['auth', 'approved', 'password.changed', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::delete('/activity', [AdminDashboardController::class, 'clearActivity'])->name('activity.clear');
+    Route::delete('/notifications', [AdminDashboardController::class, 'clearNotifications'])->name('notifications.clear');
 
     Route::get('/registrations', [RegistrationController::class, 'index'])->name('registrations');
     Route::post('/registrations/{user}/approve', [RegistrationController::class, 'approve'])->name('registrations.approve');
@@ -87,6 +89,7 @@ Route::middleware(['auth', 'approved', 'password.changed', 'admin'])->prefix('ad
     Route::post('/registrations/{user}/deactivate', [RegistrationController::class, 'deactivate'])->name('registrations.deactivate');
     Route::post('/registrations/{user}/reactivate', [RegistrationController::class, 'reactivate'])->name('registrations.reactivate');
     Route::post('/registrations/{user}/room', [RegistrationController::class, 'updateRoom'])->name('registrations.room');
+    Route::delete('/registrations/{user}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
 
     Route::get('/electricity', [ElectricityAdminController::class, 'index'])->name('electricity');
     Route::post('/electricity/{payment}/verify', [ElectricityAdminController::class, 'verify'])->name('electricity.verify');

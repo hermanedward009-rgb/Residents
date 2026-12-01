@@ -19,6 +19,12 @@
         </div>
     </div>
     <div class="mb-3">
+        <label class="form-label">Email <span class="text-danger">*</span></label>
+        <input type="email" name="email" value="{{ old('email') }}" class="form-control @error('email') is-invalid @enderror" placeholder="you@example.com" required autocomplete="email">
+        <div class="form-text">You will use this email and your password to sign in.</div>
+        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    </div>
+    <div class="mb-3">
         <label class="form-label">Phone (10 digits)</label>
         <input type="text" name="phone" value="{{ old('phone') }}" class="form-control" pattern="\d{10}" maxlength="10" placeholder="0712345678" required>
     </div>

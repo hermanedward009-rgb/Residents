@@ -67,25 +67,21 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $validated = $request->validate([
-            'login' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string'],
         ]);
 
-        $login = trim($validated['login']);
+        $email = strtolower(trim($validated['email']));
         $password = $validated['password'];
 
         $user = User::query()
-            ->when(
-                preg_match('/^\d{10}$/', $login),
-                fn ($q) => $q->where('phone', $login),
-                fn ($q) => $q->whereRaw('LOWER(email) = ?', [strtolower($login)])
-            )
+            ->whereRaw('LOWER(email) = ?', [$email])
             ->first();
 
         if (! $user || ! Hash::check($password, $user->password)) {
             return back()
-                ->withErrors(['login' => 'Invalid phone/email or password.'])
-                ->onlyInput('login');
+                ->withErrors(['email' => 'Invalid email or password.'])
+                ->onlyInput('email');
         }
 
         Auth::login($user, $request->boolean('remember'));
@@ -157,6 +153,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'first_name' => ['required', 'string', 'max:120'],
             'second_name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'phone' => ['required', 'regex:/^\d{10}$/', 'unique:users,phone'],
             'room_id' => ['required', Rule::exists('rooms', 'id')],
             'password' => ['required', 'confirmed', Password::defaults()],
@@ -164,8 +161,7 @@ class AuthController extends Controller
         ]);
 
         $fullName = trim($validated['first_name'].' '.$validated['second_name']);
-        $validated['email'] = strtolower($validated['phone']).'@blockl.resident';
-        unset($validated['first_name'], $validated['second_name']);
+        $email = strtolower(trim($validated['email']));
 
         $room = Room::findOrFail($validated['room_id']);
         if (! $guard->canRegisterForRoom($room)) {
@@ -178,15 +174,15 @@ class AuthController extends Controller
             ]);
         }
 
-        $validated['profile_picture'] = $request->file('profile_picture')->store('avatars', 'public');
+        $profilePicture = $request->file('profile_picture')->store('avatars', 'public');
 
         $user = User::create([
             'name' => $fullName,
-            'email' => $validated['email'],
+            'email' => $email,
             'phone' => $validated['phone'],
             'room_id' => $validated['room_id'],
             'password' => $validated['password'],
-            'profile_picture' => $validated['profile_picture'] ?? null,
+            'profile_picture' => $profilePicture,
             'role' => 'resident',
             'approval_status' => 'pending',
         ]);

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class ElectricityController extends Controller
 {
@@ -70,13 +71,23 @@ class ElectricityController extends Controller
     {
         $user = Auth::user();
 
+        $request->merge([
+            'meter_token' => preg_replace('/\s+/', '', (string) $request->input('meter_token')),
+        ]);
+
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:1'],
             'payment_date' => ['required', 'date'],
             'payment_method' => ['required', 'in:Mobile Money,Bank,Cash,Other'],
-            'meter_token' => ['required', 'string', 'max:120'],
-            'transaction_reference' => ['nullable', 'string', 'max:120'],
+            'meter_token' => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('electricity_payments', 'meter_token'),
+            ],
             'receipt' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:6144'],
+        ], [
+            'meter_token.unique' => 'This electricity token was already submitted. Duplicate tokens are not allowed.',
         ]);
 
         $receiptPath = $request->file('receipt')->store('receipts', 'public');
@@ -87,7 +98,7 @@ class ElectricityController extends Controller
             'amount' => $validated['amount'],
             'payment_date' => $validated['payment_date'],
             'payment_method' => $validated['payment_method'],
-            'transaction_reference' => $validated['transaction_reference'] ?? null,
+            'transaction_reference' => null,
             'meter_token' => $validated['meter_token'],
             'receipt_path' => $receiptPath,
             'status' => 'pending',

@@ -56,6 +56,11 @@
                     @elseif($user->approval_status === 'deactivated')
                         <form method="POST" action="{{ route('admin.registrations.reactivate', $user) }}">@csrf<button class="btn btn-sm btn-success">Reactivate</button></form>
                     @endif
+                    <form method="POST" action="{{ route('admin.registrations.destroy', $user) }}" onsubmit="return confirm('Permanently delete {{ $user->name }}? Their data will be removed and this cannot be undone.');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-danger">Delete account</button>
+                    </form>
                 </td>
             </tr>
         @endforeach

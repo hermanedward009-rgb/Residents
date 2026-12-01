@@ -9,6 +9,9 @@ use App\Models\User;
 use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class RegistrationController extends Controller
 {
@@ -37,6 +40,9 @@ class RegistrationController extends Controller
         $group = ChatConversation::where('type', 'group')->first();
         if ($group && ! $group->participants()->where('users.id', $user->id)->exists()) {
             $group->participants()->attach($user->id, ['created_at' => now(), 'updated_at' => now()]);
+            Cache::forget("chat:participants:{$group->id}");
+            Cache::forget("chat:group-sync:{$group->id}");
+            Cache::forget("chat:member:{$group->id}:{$user->id}");
         }
 
         return back()->with('success', "{$user->name} approved.");
@@ -90,5 +96,30 @@ class RegistrationController extends Controller
         $user->update(['room_id' => $validated['room_id']]);
 
         return back()->with('success', 'Room assignment updated.');
+    }
+
+    public function destroy(User $user)
+    {
+        if ($user->role !== 'resident') {
+            abort(404);
+        }
+
+        if ($user->id === Auth::id()) {
+            return back()->withErrors(['delete' => 'You cannot delete your own account from here.']);
+        }
+
+        $name = $user->name;
+
+        DB::transaction(function () use ($user): void {
+            if ($user->profile_picture) {
+                Storage::disk('public')->delete($user->profile_picture);
+            }
+
+            $user->delete();
+        });
+
+        ActivityLog::record('user_deleted', "Permanently deleted resident {$name}");
+
+        return back()->with('success', "{$name}'s account has been permanently deleted.");
     }
 }

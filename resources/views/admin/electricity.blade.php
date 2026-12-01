@@ -18,13 +18,32 @@
 </div>
 <div class="table-responsive card card-portal">
     <table class="table mb-0">
-        <thead><tr><th>Resident</th><th>Room</th><th>Amount</th><th>Date</th><th>Status</th><th></th></tr></thead>
+        <thead>
+            <tr>
+                <th>Resident</th>
+                <th>Room</th>
+                <th>Amount</th>
+                <th>Token</th>
+                <th>Method</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
         <tbody>
         @foreach($payments as $p)
             <tr>
                 <td>{{ $p->user->name }}</td>
                 <td>{{ $p->room->label }}</td>
                 <td>{{ number_format($p->amount) }}</td>
+                <td>
+                    @if($p->meter_token)
+                        <code class="user-select-all">{{ $p->meter_token }}</code>
+                    @else
+                        <span class="text-muted">—</span>
+                    @endif
+                </td>
+                <td class="small">{{ $p->payment_method }}</td>
                 <td>{{ $p->payment_date->format('Y-m-d') }}</td>
                 <td>{{ $p->status === 'verified' ? 'Paid' : ucfirst($p->status) }}</td>
                 <td>

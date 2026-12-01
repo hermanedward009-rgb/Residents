@@ -17,14 +17,8 @@ class ChatController extends Controller
         $user = Auth::user();
         $this->ensureGroupChatExists();
 
-        $conversations = ChatConversation::query()
-            ->whereHas('participants', fn ($q) => $q->where('users.id', $user->id))
-            ->with(['participants.room', 'messages' => fn ($q) => $q->latest()->limit(1)])
-            ->withMax('messages as last_message_at', 'created_at')
-            ->orderByDesc('last_message_at')
-            ->get();
-
-        $residents = $this->chatableResidentsQuery()->get();
+        $conversations = $this->conversationsFor($user->id);
+        $residents = $this->chatableResidents();
 
         $group = $conversations->firstWhere('type', 'group');
         if ($group) {
@@ -40,26 +34,22 @@ class ChatController extends Controller
     public function show(ChatConversation $conversation)
     {
         $user = Auth::user();
-        abort_unless(
-            $conversation->participants()->where('users.id', $user->id)->exists(),
-            403
-        );
+        abort_unless($this->userBelongsTo($conversation->id, $user->id), 403);
 
         $conversation->participants()
             ->updateExistingPivot($user->id, ['last_read_at' => now()]);
 
-        $messages = $conversation->messages()->with('user')->orderBy('id')->take(80)->get();
+        $messages = $conversation->messages()
+            ->with('user')
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get()
+            ->sortBy('id')
+            ->values();
 
-        $conversations = ChatConversation::query()
-            ->whereHas('participants', fn ($q) => $q->where('users.id', $user->id))
-            ->with(['participants.room', 'messages' => fn ($q) => $q->latest()->limit(1)])
-            ->withMax('messages as last_message_at', 'created_at')
-            ->orderByDesc('last_message_at')
-            ->get();
-
-        $residents = $this->chatableResidentsQuery()->get();
-
-        $active = $conversation->load('participants.room');
+        $conversations = $this->conversationsFor($user->id);
+        $residents = $this->chatableResidents();
+        $active = $conversation->load(['participants.room']);
 
         return view('chat.index', compact('conversations', 'residents', 'active', 'messages', 'user'));
     }
@@ -98,10 +88,7 @@ class ChatController extends Controller
     public function send(Request $request, ChatConversation $conversation)
     {
         $user = Auth::user();
-        abort_unless(
-            $conversation->participants()->where('users.id', $user->id)->exists(),
-            403
-        );
+        abort_unless($this->userBelongsTo($conversation->id, $user->id), 403);
 
         $validated = $request->validate([
             'body' => ['required', 'string', 'max:2000'],
@@ -137,10 +124,7 @@ class ChatController extends Controller
     public function poll(Request $request, ChatConversation $conversation)
     {
         $user = Auth::user();
-        abort_unless(
-            $conversation->participants()->where('users.id', $user->id)->exists(),
-            403
-        );
+        abort_unless($this->userBelongsTo($conversation->id, $user->id), 403);
 
         $afterId = (int) $request->query('after', 0);
 
@@ -148,6 +132,7 @@ class ChatController extends Controller
             ->with('user')
             ->when($afterId > 0, fn ($q) => $q->where('id', '>', $afterId))
             ->orderBy('id')
+            ->limit(40)
             ->get()
             ->map(fn (ChatMessage $m) => [
                 'id' => $m->id,
@@ -159,7 +144,9 @@ class ChatController extends Controller
                 'mine' => $m->user_id === $user->id,
             ]);
 
-        $typing = $this->typingUsers($conversation->id, $user->id);
+        $typing = $request->boolean('typing', true)
+            ? $this->typingUsers($conversation->id, $user->id)
+            : [];
 
         return response()->json([
             'messages' => $messages,
@@ -170,18 +157,47 @@ class ChatController extends Controller
     public function typing(Request $request, ChatConversation $conversation)
     {
         $user = Auth::user();
-        abort_unless(
-            $conversation->participants()->where('users.id', $user->id)->exists(),
-            403
-        );
+        abort_unless($this->userBelongsTo($conversation->id, $user->id), 403);
 
         Cache::put(
             $this->typingCacheKey($conversation->id, $user->id),
             $user->name,
-            now()->addSeconds(8)
+            now()->addSeconds(6)
         );
 
         return response()->json(['ok' => true]);
+    }
+
+    protected function conversationsFor(int $userId)
+    {
+        return ChatConversation::query()
+            ->whereHas('participants', fn ($q) => $q->where('users.id', $userId))
+            ->with(['participants.room'])
+            ->withMax('messages as last_message_at', 'created_at')
+            ->orderByDesc('last_message_at')
+            ->get();
+    }
+
+    protected function userBelongsTo(int $conversationId, int $userId): bool
+    {
+        // Avoid Cache::remember() with booleans — a cached `false` is treated as a hit forever.
+        $cacheKey = "chat:member:{$conversationId}:{$userId}";
+        $cached = Cache::get($cacheKey);
+
+        if ($cached === 1 || $cached === '1') {
+            return true;
+        }
+
+        $belongs = DB::table('chat_conversation_user')
+            ->where('conversation_id', $conversationId)
+            ->where('user_id', $userId)
+            ->exists();
+
+        if ($belongs) {
+            Cache::put($cacheKey, 1, now()->addMinutes(10));
+        }
+
+        return $belongs;
     }
 
     protected function typingCacheKey(int $conversationId, int $userId): string
@@ -189,17 +205,28 @@ class ChatController extends Controller
         return "chat:typing:{$conversationId}:{$userId}";
     }
 
+    protected function participantIds(int $conversationId): array
+    {
+        return Cache::remember(
+            "chat:participants:{$conversationId}",
+            now()->addMinutes(5),
+            fn () => DB::table('chat_conversation_user')
+                ->where('conversation_id', $conversationId)
+                ->pluck('user_id')
+                ->all()
+        );
+    }
+
     protected function typingUsers(int $conversationId, int $exceptUserId): array
     {
-        $conversation = ChatConversation::with('participants')->findOrFail($conversationId);
         $names = [];
 
-        foreach ($conversation->participants as $participant) {
-            if ($participant->id === $exceptUserId) {
+        foreach ($this->participantIds($conversationId) as $participantId) {
+            if ((int) $participantId === $exceptUserId) {
                 continue;
             }
 
-            $name = Cache::get($this->typingCacheKey($conversationId, $participant->id));
+            $name = Cache::get($this->typingCacheKey($conversationId, (int) $participantId));
             if ($name) {
                 $names[] = $name;
             }
@@ -238,22 +265,27 @@ class ChatController extends Controller
 
     protected function syncGroupParticipants(ChatConversation $group): void
     {
-        $memberIds = User::query()
-            ->where(function ($q) {
-                $q->where('role', 'admin')
-                    ->orWhere(fn ($q2) => $q2->where('role', 'resident')->where('approval_status', 'approved'));
-            })
-            ->pluck('id');
+        Cache::remember("chat:group-sync:{$group->id}", now()->addMinutes(2), function () use ($group) {
+            $memberIds = User::query()
+                ->where(function ($q) {
+                    $q->where('role', 'admin')
+                        ->orWhere(fn ($q2) => $q2->where('role', 'resident')->where('approval_status', 'approved'));
+                })
+                ->pluck('id');
 
-        $existing = $group->participants()->pluck('users.id');
-        $missing = $memberIds->diff($existing);
+            $existing = $group->participants()->pluck('users.id');
+            $missing = $memberIds->diff($existing);
 
-        if ($missing->isNotEmpty()) {
-            $group->participants()->attach($missing->all());
-        }
+            if ($missing->isNotEmpty()) {
+                $group->participants()->attach($missing->all());
+                Cache::forget("chat:participants:{$group->id}");
+            }
+
+            return true;
+        });
     }
 
-    protected function chatableResidentsQuery()
+    protected function chatableResidents()
     {
         return User::query()
             ->where('id', '!=', Auth::id())
@@ -262,6 +294,7 @@ class ChatController extends Controller
                     ->orWhere(fn ($q2) => $q2->where('role', 'resident')->where('approval_status', 'approved'));
             })
             ->with('room')
-            ->orderBy('name');
+            ->orderBy('name')
+            ->get();
     }
 }

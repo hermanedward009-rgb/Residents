@@ -2,7 +2,7 @@
 @section('title', 'Sign in')
 @section('content')
 <h2 class="h3 fw-bold mb-1" style="color: var(--navy)">Welcome back</h2>
-<p class="text-muted small mb-4">Sign in with your <strong>10-digit phone</strong> or email.</p>
+<p class="text-muted small mb-4">Sign in with the <strong>email</strong> and <strong>password</strong> you used when registering.</p>
 
 @if(session('status'))
     <div class="alert alert-success small py-2">{{ session('status') }}</div>
@@ -19,10 +19,10 @@
 <form method="POST" action="{{ route('login') }}" class="login-resident-form" autocomplete="on">
     @csrf
     <div class="mb-3">
-        <label class="form-label fw-semibold" for="login">Phone or email</label>
+        <label class="form-label fw-semibold" for="email">Email</label>
         <div class="input-group">
-            <span class="input-group-text bg-light border-end-0"><i class="bi bi-phone text-muted"></i></span>
-            <input type="text" name="login" id="login" value="{{ old('login') }}" class="form-control border-start-0" placeholder="0712345678" required autofocus>
+            <span class="input-group-text bg-light border-end-0"><i class="bi bi-envelope text-muted"></i></span>
+            <input type="email" name="email" id="email" value="{{ old('email') }}" class="form-control border-start-0" placeholder="you@example.com" required autofocus autocomplete="username">
         </div>
     </div>
     <div class="mb-3">
