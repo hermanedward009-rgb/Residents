@@ -24,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
+        if (getenv('VERCEL')) {
+            $this->configureVercelRuntime();
+        }
+
         Model::creating(function (User $user) {
             if ($user->email) {
                 $user->email = strtolower(trim($user->email));
@@ -37,5 +41,22 @@ class AppServiceProvider extends ServiceProvider
                 //
             }
         }
+    }
+
+    private function configureVercelRuntime(): void
+    {
+        if (! app()->bound('config')) {
+            return;
+        }
+
+        $tmpViews = '/tmp/views';
+        if (! is_dir($tmpViews)) {
+            mkdir($tmpViews, 0777, true);
+        }
+
+        config([
+            'view.compiled' => $tmpViews,
+            'logging.default' => 'stderr',
+        ]);
     }
 }

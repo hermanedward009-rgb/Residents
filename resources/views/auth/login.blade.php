@@ -29,7 +29,10 @@
         <label class="form-label fw-semibold" for="password">Password</label>
         <div class="input-group">
             <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
-            <input type="password" name="password" id="password" class="form-control border-start-0" required autocomplete="current-password">
+            <input type="password" name="password" id="password" class="form-control border-start-0 border-end-0" required autocomplete="current-password">
+            <button type="button" class="input-group-text bg-light border-start-0 password-toggle-btn" id="passwordToggle" aria-label="Show password" aria-pressed="false">
+                <i class="bi bi-eye text-muted" id="passwordToggleIcon" aria-hidden="true"></i>
+            </button>
         </div>
     </div>
     <div class="d-flex justify-content-between align-items-center mb-4">
@@ -46,3 +49,25 @@
 <p class="text-center small text-muted mb-2">New resident?</p>
 <a href="{{ route('register') }}" class="btn btn-outline-success w-100">Register — admin approval required</a>
 @endsection
+
+@push('scripts')
+<script>
+(() => {
+    const input = document.getElementById('password');
+    const toggle = document.getElementById('passwordToggle');
+    const icon = document.getElementById('passwordToggleIcon');
+    if (!input || !toggle || !icon) {
+        return;
+    }
+
+    toggle.addEventListener('click', () => {
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+        toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        icon.classList.toggle('bi-eye', !show);
+        icon.classList.toggle('bi-eye-slash', show);
+    });
+})();
+</script>
+@endpush

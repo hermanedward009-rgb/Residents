@@ -576,6 +576,15 @@ body {
     border-radius: 0.5rem;
 }
 
+.login-resident-form .password-toggle-btn {
+    cursor: pointer;
+    user-select: none;
+}
+
+.login-resident-form .password-toggle-btn:hover .bi {
+    color: var(--navy) !important;
+}
+
 .auth-wrapper .btn-outline-success {
     border-width: 2px;
     font-weight: 600;
