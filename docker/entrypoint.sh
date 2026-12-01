@@ -6,6 +6,13 @@ if [ -n "$DATABASE_URL" ]; then
   export DB_URL="${DB_URL:-$DATABASE_URL}"
 fi
 
+# Prefer Render's public HTTPS URL so asset()/route() never emit http:// links.
+if [ -n "$RENDER_EXTERNAL_URL" ]; then
+  export APP_URL="$RENDER_EXTERNAL_URL"
+  export ASSET_URL="${ASSET_URL:-$RENDER_EXTERNAL_URL}"
+fi
+export SESSION_SECURE_COOKIE="${SESSION_SECURE_COOKIE:-true}"
+
 # Render generateValue APP_KEY is not Laravel-compatible (wrong length).
 # Ensure a valid 32-byte base64 key before bootstrapping the app.
 APP_KEY_OK=$(php -r '

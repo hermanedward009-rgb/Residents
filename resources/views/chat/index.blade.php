@@ -87,5 +87,5 @@
 </div>
 @endsection
 @push('scripts')
-<script src="{{ asset('js/chat.js') }}?v=2"></script>
+<script src="/js/chat.js?v=2"></script>
 @endpush

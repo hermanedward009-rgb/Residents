@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureAdmin;
+use App\Http\Middleware\EnsureApproved;
+use App\Http\Middleware\EnsurePasswordChanged;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,10 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Render terminates TLS at the edge and proxies plain HTTP to the container.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
-            'approved' => \App\Http\Middleware\EnsureApproved::class,
-            'admin' => \App\Http\Middleware\EnsureAdmin::class,
-            'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
+            'approved' => EnsureApproved::class,
+            'admin' => EnsureAdmin::class,
+            'password.changed' => EnsurePasswordChanged::class,
         ]);
 
         $middleware->redirectUsersTo(function (Request $request) {
