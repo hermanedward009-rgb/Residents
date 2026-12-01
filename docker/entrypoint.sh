@@ -6,13 +6,27 @@ if [ -n "$DATABASE_URL" ]; then
   export DB_URL="${DB_URL:-$DATABASE_URL}"
 fi
 
-mkdir -p storage/framework/{sessions,views,cache/data} storage/logs bootstrap/cache
+mkdir -p \
+  storage/framework/sessions \
+  storage/framework/views \
+  storage/framework/cache/data \
+  storage/logs \
+  storage/app/public \
+  bootstrap/cache
+
 chown -R www-data:www-data storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
 
 php artisan migrate --force --seed
 php artisan portal:ensure-admin
 php artisan storage:link 2>/dev/null || true
+php artisan view:clear 2>/dev/null || true
+php artisan config:clear 2>/dev/null || true
+
+# Ensure dirs still exist/writable after artisan commands
+mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache/data storage/logs
+chown -R www-data:www-data storage bootstrap/cache
+chmod -R 775 storage bootstrap/cache
 
 PORT="${PORT:-80}"
 if [ -f /etc/apache2/ports.conf ]; then
