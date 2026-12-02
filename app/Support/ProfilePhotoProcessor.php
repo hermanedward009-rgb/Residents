@@ -24,18 +24,19 @@ class ProfilePhotoProcessor
             throw new \InvalidArgumentException('No photo data was received. Try again.');
         }
 
-        if (! extension_loaded('gd')) {
+        if (! function_exists('imagecreatefromstring')) {
             return [
-                'mime' => 'image/jpeg',
+                'mime' => self::guessMime($file),
                 'bytes' => $contents,
             ];
         }
 
         $image = @imagecreatefromstring($contents);
         if ($image === false) {
-            throw new \InvalidArgumentException(
-                'This photo format is not supported. Save it as JPG or PNG and try again.'
-            );
+            return [
+                'mime' => self::guessMime($file),
+                'bytes' => $contents,
+            ];
         }
 
         $image = $this->applyExifOrientation($image, $contents);
@@ -57,13 +58,31 @@ class ProfilePhotoProcessor
         imagedestroy($image);
 
         if (! is_string($bytes) || $bytes === '') {
-            throw new \InvalidArgumentException('Could not process this photo. Try a JPG or PNG.');
+            return [
+                'mime' => self::guessMime($file),
+                'bytes' => $contents,
+            ];
         }
 
         return [
             'mime' => 'image/jpeg',
             'bytes' => $bytes,
         ];
+    }
+
+    public static function guessMime(UploadedFile $file): string
+    {
+        $mime = $file->getMimeType();
+        if (is_string($mime) && $mime !== '' && $mime !== 'application/octet-stream') {
+            return $mime;
+        }
+
+        return match (strtolower($file->getClientOriginalExtension())) {
+            'png' => 'image/png',
+            'gif' => 'image/gif',
+            'webp' => 'image/webp',
+            default => 'image/jpeg',
+        };
     }
 
     /**

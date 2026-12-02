@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\CleaningSchedule;
-use App\Rules\AcceptableProfilePicture;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -31,7 +30,7 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['required', 'regex:/^\d{10}$/', Rule::unique('users')->ignore($user->id)],
             'status_note' => ['nullable', 'string', 'max:500'],
-            'profile_picture' => ['nullable', 'file', 'max:20480', new AcceptableProfilePicture],
+            'profile_picture' => ['nullable', 'file', 'max:20480'],
         ]);
 
         unset($validated['profile_picture']);
@@ -57,6 +56,29 @@ class ProfileController extends Controller
         }
 
         return back()->with('success', 'Profile updated successfully.');
+    }
+
+    public function updatePhoto(Request $request)
+    {
+        $request->validate([
+            'profile_picture' => ['required', 'file', 'max:20480'],
+        ]);
+
+        $user = Auth::user();
+
+        try {
+            $user->syncAvatarFromUpload($request->file('profile_picture'));
+        } catch (\InvalidArgumentException $e) {
+            return back()->withErrors(['profile_picture' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return back()->withErrors([
+                'profile_picture' => 'Could not save your photo. Try again.',
+            ]);
+        }
+
+        return back()->with('success', 'Profile photo updated.');
     }
 
     public function updatePassword(Request $request)

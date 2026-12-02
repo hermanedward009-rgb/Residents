@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
@@ -84,12 +86,12 @@ class User extends Authenticatable
 
     public function avatarUrl(): string
     {
-        if ($this->avatar) {
-            return route('users.avatar', $this);
+        if ($this->profile_picture && Storage::disk('public')->exists($this->profile_picture)) {
+            return asset('storage/'.$this->profile_picture).'?v='.($this->updated_at?->timestamp ?? time());
         }
 
-        if ($this->profile_picture && Storage::disk('public')->exists($this->profile_picture)) {
-            return asset('storage/'.$this->profile_picture);
+        if ($this->avatar && $this->avatar->imageBytes() !== '') {
+            return route('users.avatar', $this).'?v='.($this->avatar->updated_at?->timestamp ?? time());
         }
 
         $initial = urlencode(mb_substr($this->name, 0, 1));
@@ -104,22 +106,48 @@ class User extends Authenticatable
         }
 
         $processed = app(ProfilePhotoProcessor::class)->process($file);
+        $path = 'avatars/user-'.$this->id.'.jpg';
 
-        $this->avatar()->updateOrCreate(
-            ['user_id' => $this->id],
-            [
-                'mime_type' => $processed['mime'],
-                'data' => base64_encode($processed['bytes']),
-            ]
-        );
-
-        if ($this->profile_picture) {
+        if ($this->profile_picture && $this->profile_picture !== $path) {
             try {
                 Storage::disk('public')->delete($this->profile_picture);
             } catch (\Throwable) {
                 //
             }
-            $this->forceFill(['profile_picture' => null])->saveQuietly();
+        }
+
+        $storedOnDisk = Storage::disk('public')->put($path, $processed['bytes']);
+        if ($storedOnDisk === false) {
+            throw new \InvalidArgumentException('Could not save your photo on the server. Try again.');
+        }
+
+        $this->forceFill(['profile_picture' => $path])->saveQuietly();
+
+        $this->persistAvatarInDatabase($processed['mime'], $processed['bytes']);
+    }
+
+    /**
+     * @param  non-empty-string  $mime
+     */
+    private function persistAvatarInDatabase(string $mime, string $bytes): void
+    {
+        if (! Schema::hasTable('user_avatars')) {
+            return;
+        }
+
+        try {
+            $now = now();
+            DB::table('user_avatars')->updateOrInsert(
+                ['user_id' => $this->id],
+                [
+                    'mime_type' => $mime,
+                    'data' => base64_encode($bytes),
+                    'updated_at' => $now,
+                    'created_at' => $now,
+                ]
+            );
+        } catch (\Throwable $e) {
+            report($e);
         }
     }
 

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Room;
 use App\Models\User;
-use App\Rules\AcceptableProfilePicture;
 use App\Services\PortalNotifier;
 use App\Services\RoomRegistrationGuard;
 use Illuminate\Http\RedirectResponse;
@@ -158,7 +157,7 @@ class AuthController extends Controller
             'phone' => ['required', 'regex:/^\d{10}$/', 'unique:users,phone'],
             'room_id' => ['required', Rule::exists('rooms', 'id')],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'profile_picture' => ['required', 'file', 'max:20480', new AcceptableProfilePicture('required')],
+            'profile_picture' => ['required', 'file', 'max:20480'],
         ]);
 
         $fullName = trim($validated['first_name'].' '.$validated['second_name']);

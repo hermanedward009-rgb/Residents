@@ -14,19 +14,21 @@
     <div class="col-lg-8">
         <div class="card card-portal p-4 mb-4">
             <h3 class="h6 fw-bold mb-3">Edit information</h3>
-            <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+            <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" class="mb-4 pb-4 border-bottom">
+                @csrf
+                <label class="form-label">Profile picture</label>
+                <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*" required>
+                @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                <p class="form-text mb-2">Any photo up to 20 MB — saved like before, resized when possible.</p>
+                <button type="submit" class="btn btn-outline-primary btn-sm">Upload photo</button>
+            </form>
+            <form method="POST" action="{{ route('profile.update') }}">
                 @csrf
                 <div class="row g-3">
                     <div class="col-md-6"><label class="form-label">Full name</label><input name="name" class="form-control" value="{{ $user->name }}" required></div>
                     <div class="col-md-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ $user->email }}" required></div>
                     <div class="col-md-6"><label class="form-label">Phone (10 digits)</label><input name="phone" class="form-control" value="{{ $user->phone }}" pattern="\d{10}" maxlength="10" required></div>
                     <div class="col-12"><label class="form-label">Your status (visible to residents)</label><textarea name="status_note" class="form-control" rows="2" placeholder="e.g. At campus, back Friday…">{{ old('status_note', $user->status_note) }}</textarea></div>
-                    <div class="col-md-6">
-                        <label class="form-label">New profile picture</label>
-                        <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*">
-                        @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                        <p class="form-text mb-0">Any photo up to 20 MB — we resize it automatically for the portal.</p>
-                    </div>
                 </div>
                 <button class="btn btn-navy mt-3">Save changes</button>
             </form>
