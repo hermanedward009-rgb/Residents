@@ -38,12 +38,20 @@ class AcceptableProfilePicture implements ValidationRule
         }
 
         if (! self::looksLikeImage($value)) {
-            $fail('That file does not look like an image. Try again or pick a different photo.');
+            $fail('We could not read that file as a photo. Save as JPG or PNG and try again.');
         }
     }
 
     public static function looksLikeImage(UploadedFile $file): bool
     {
+        $contents = $file->getContent();
+        if ($contents === '' && is_string($path = $file->getRealPath() ?: $file->getPathname())) {
+            $contents = (string) @file_get_contents($path);
+        }
+
+        if ($contents !== '' && extension_loaded('gd') && @imagecreatefromstring($contents) !== false) {
+            return true;
+        }
         $path = $file->getRealPath() ?: $file->getPathname();
         if (is_string($path) && $path !== '' && @getimagesize($path) !== false) {
             return true;

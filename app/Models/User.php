@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Rules\AcceptableProfilePicture;
+use App\Support\ProfilePhotoProcessor;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -102,39 +103,22 @@ class User extends Authenticatable
             throw new \InvalidArgumentException(AcceptableProfilePicture::uploadErrorMessage($file));
         }
 
-        $contents = $file->getContent();
-        if ($contents === '' && is_string($path = $file->getRealPath() ?: $file->getPathname())) {
-            $contents = (string) @file_get_contents($path);
-        }
-
-        if ($contents === '') {
-            throw new \InvalidArgumentException('The uploaded profile picture is empty.');
-        }
-
-        if (! AcceptableProfilePicture::looksLikeImage($file)) {
-            throw new \InvalidArgumentException('That file does not look like an image.');
-        }
-
-        $mime = $file->getMimeType();
-        if (! is_string($mime) || $mime === '' || $mime === 'application/octet-stream') {
-            $mime = match (strtolower($file->getClientOriginalExtension())) {
-                'png' => 'image/png',
-                'gif' => 'image/gif',
-                'webp' => 'image/webp',
-                default => 'image/jpeg',
-            };
-        }
+        $processed = app(ProfilePhotoProcessor::class)->process($file);
 
         $this->avatar()->updateOrCreate(
             ['user_id' => $this->id],
             [
-                'mime_type' => $mime,
-                'data' => base64_encode($contents),
+                'mime_type' => $processed['mime'],
+                'data' => base64_encode($processed['bytes']),
             ]
         );
 
         if ($this->profile_picture) {
-            Storage::disk('public')->delete($this->profile_picture);
+            try {
+                Storage::disk('public')->delete($this->profile_picture);
+            } catch (\Throwable) {
+                //
+            }
             $this->forceFill(['profile_picture' => null])->saveQuietly();
         }
     }

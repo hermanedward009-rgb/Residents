@@ -25,7 +25,7 @@
                         <label class="form-label">New profile picture</label>
                         <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*">
                         @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                        <p class="form-text mb-0">Any common photo format, up to 10 MB.</p>
+                        <p class="form-text mb-0">Any photo up to 20 MB — we resize it automatically for the portal.</p>
                     </div>
                 </div>
                 <button class="btn btn-navy mt-3">Save changes</button>

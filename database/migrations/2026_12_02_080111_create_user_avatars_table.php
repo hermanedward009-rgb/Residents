@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('user_avatars', function (Blueprint $table) {
             $table->foreignId('user_id')->primary()->constrained()->cascadeOnDelete();
             $table->string('mime_type', 64);
-            $table->binary('data');
+            $table->longText('data');
             $table->timestamps();
         });
     }

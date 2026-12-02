@@ -158,7 +158,7 @@ class AuthController extends Controller
             'phone' => ['required', 'regex:/^\d{10}$/', 'unique:users,phone'],
             'room_id' => ['required', Rule::exists('rooms', 'id')],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'profile_picture' => ['required', 'file', 'max:10240', new AcceptableProfilePicture('required')],
+            'profile_picture' => ['required', 'file', 'max:20480', new AcceptableProfilePicture('required')],
         ]);
 
         $fullName = trim($validated['first_name'].' '.$validated['second_name']);
@@ -188,6 +188,12 @@ class AuthController extends Controller
 
         try {
             $user->syncAvatarFromUpload($request->file('profile_picture'));
+        } catch (\InvalidArgumentException $e) {
+            $user->delete();
+
+            return back()
+                ->withInput()
+                ->withErrors(['profile_picture' => $e->getMessage()]);
         } catch (\Throwable $e) {
             report($e);
             $user->delete();
@@ -195,7 +201,7 @@ class AuthController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'profile_picture' => 'Could not save your photo. Try a different image under 10 MB.',
+                    'profile_picture' => 'Could not save your photo. Try saving the image as JPG, then upload again.',
                 ]);
         }
 

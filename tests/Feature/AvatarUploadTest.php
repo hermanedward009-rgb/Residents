@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Support\ProfilePhotoProcessor;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -11,6 +12,26 @@ use Tests\TestCase;
 class AvatarUploadTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        if (! function_exists('imagejpeg')) {
+            $this->app->bind(ProfilePhotoProcessor::class, function () {
+                return new class
+                {
+                    public function process(UploadedFile $file): array
+                    {
+                        return [
+                            'mime' => 'image/jpeg',
+                            'bytes' => $file->getContent() ?: 'avatar-test-bytes',
+                        ];
+                    }
+                };
+            });
+        }
+    }
 
     public function test_profile_can_store_avatar_in_database_and_serve_it(): void
     {
@@ -22,12 +43,14 @@ class AvatarUploadTest extends TestCase
             'approval_status' => 'approved',
         ]);
 
-        $jpeg = base64_decode(
-            '/9j/4AAQSkZJRgABAQEAYABgAAD/8AAEQgABAAEDAwEiAAIRAQMRAf/EABUQAQAAAAAAAAAAAAAAAAAAAAb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAGzAP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAQUCf//Z',
-            true
-        );
-        $this->assertNotFalse($jpeg);
-        $file = UploadedFile::fake()->createWithContent('avatar.jpg', $jpeg);
+        $jpeg = function_exists('imagejpeg')
+            ? $this->sampleJpegBytes()
+            : (string) base64_decode(
+                '/9j/4AAQSkZJRgABAQEAYABgAAD/8AAEQgABAAEDAwEiAAIRAQMRAf/EABUQAQAAAAAAAAAAAAAAAAAAAAb/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/8QAFQEBAQAAAAAAAAAAAAAAAAAAAAX/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIQAxAAAAGzAP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAQUCf//Z',
+                true
+            );
+
+        $file = UploadedFile::fake()->createWithContent('avatar.jpg', $jpeg, 'image/jpeg');
 
         $response = $this->actingAs($user)->post(route('profile.update'), [
             'name' => $user->name,
@@ -47,5 +70,16 @@ class AvatarUploadTest extends TestCase
         $avatarResponse->assertOk();
         $avatarResponse->assertHeader('Content-Type', 'image/jpeg');
         $this->assertSame(strlen($bytes), strlen($avatarResponse->getContent()));
+    }
+
+    private function sampleJpegBytes(): string
+    {
+        $canvas = \imagecreatetruecolor(320, 320);
+        ob_start();
+        \imagejpeg($canvas, null, 90);
+        $jpeg = ob_get_clean();
+        \imagedestroy($canvas);
+
+        return $jpeg;
     }
 }

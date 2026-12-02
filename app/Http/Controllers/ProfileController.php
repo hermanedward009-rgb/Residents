@@ -31,7 +31,7 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['required', 'regex:/^\d{10}$/', Rule::unique('users')->ignore($user->id)],
             'status_note' => ['nullable', 'string', 'max:500'],
-            'profile_picture' => ['nullable', 'file', 'max:10240', new AcceptableProfilePicture],
+            'profile_picture' => ['nullable', 'file', 'max:20480', new AcceptableProfilePicture],
         ]);
 
         unset($validated['profile_picture']);
@@ -41,13 +41,17 @@ class ProfileController extends Controller
         if ($request->hasFile('profile_picture')) {
             try {
                 $user->syncAvatarFromUpload($request->file('profile_picture'));
+            } catch (\InvalidArgumentException $e) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['profile_picture' => $e->getMessage()]);
             } catch (\Throwable $e) {
                 report($e);
 
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'profile_picture' => 'Could not save your photo. Try a different image under 10 MB.',
+                        'profile_picture' => 'Could not save your photo. Try saving the image as JPG, then upload again.',
                     ]);
             }
         }

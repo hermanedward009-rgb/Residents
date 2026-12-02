@@ -54,7 +54,7 @@
         <label class="form-label">Your photo <span class="text-danger">*</span></label>
         <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*" required>
         @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-        <p class="form-text mb-0">Any common photo format, up to 10 MB.</p>
+        <p class="form-text mb-0">Any photo up to 20 MB — we resize it automatically for the portal.</p>
     </div>
     <button type="submit" class="btn btn-navy w-100 py-2">Submit registration</button>
 </form>
