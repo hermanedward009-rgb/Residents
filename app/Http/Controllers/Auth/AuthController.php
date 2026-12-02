@@ -174,18 +174,18 @@ class AuthController extends Controller
             ]);
         }
 
-        $profilePicture = $request->file('profile_picture')->store('avatars', 'public');
-
         $user = User::create([
             'name' => $fullName,
             'email' => $email,
             'phone' => $validated['phone'],
             'room_id' => $validated['room_id'],
             'password' => $validated['password'],
-            'profile_picture' => $profilePicture,
+            'profile_picture' => null,
             'role' => 'resident',
             'approval_status' => 'pending',
         ]);
+
+        $user->syncAvatarFromUpload($request->file('profile_picture'));
 
         ActivityLog::record('registration', "{$user->name} registered for {$room->label}", $user);
         $notifier->notifyAdmins(

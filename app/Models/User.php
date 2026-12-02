@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
     'name', 'email', 'password', 'phone', 'room_id', 'profile_picture',
@@ -62,6 +65,11 @@ class User extends Authenticatable
         return $this->hasMany(PushSubscription::class);
     }
 
+    public function avatar(): HasOne
+    {
+        return $this->hasOne(UserAvatar::class);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -74,13 +82,43 @@ class User extends Authenticatable
 
     public function avatarUrl(): string
     {
-        if ($this->profile_picture) {
+        if ($this->avatar) {
+            return route('users.avatar', $this);
+        }
+
+        if ($this->profile_picture && Storage::disk('public')->exists($this->profile_picture)) {
             return asset('storage/'.$this->profile_picture);
         }
 
         $initial = urlencode(mb_substr($this->name, 0, 1));
 
         return "https://ui-avatars.com/api/?name={$initial}&background=1e3a5f&color=fff&size=128";
+    }
+
+    public function syncAvatarFromUpload(UploadedFile $file): void
+    {
+        $path = $file->getRealPath();
+        if ($path === false) {
+            return;
+        }
+
+        $contents = file_get_contents($path);
+        if ($contents === false) {
+            return;
+        }
+
+        $this->avatar()->updateOrCreate(
+            ['user_id' => $this->id],
+            [
+                'mime_type' => $file->getMimeType() ?: 'image/jpeg',
+                'data' => $contents,
+            ]
+        );
+
+        if ($this->profile_picture) {
+            Storage::disk('public')->delete($this->profile_picture);
+            $this->forceFill(['profile_picture' => null])->saveQuietly();
+        }
     }
 
     public function roomLabel(): string

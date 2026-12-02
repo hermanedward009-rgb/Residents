@@ -11,6 +11,7 @@ use App\Http\Controllers\AdviceController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CleaningController;
 use App\Http\Controllers\DashboardController;
@@ -23,6 +24,8 @@ use App\Http\Controllers\ResidentDirectoryController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
+
+Route::get('/avatars/{user}', [AvatarController::class, 'show'])->name('users.avatar');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');

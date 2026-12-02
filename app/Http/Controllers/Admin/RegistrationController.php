@@ -188,6 +188,8 @@ class RegistrationController extends Controller
                 Storage::disk('public')->delete($user->profile_picture);
             }
 
+            $user->avatar()->delete();
+
             $user->delete();
         });
 

@@ -33,13 +33,13 @@ class ProfileController extends Controller
             'profile_picture' => ['nullable', 'image', 'max:2048'],
         ]);
 
-        if ($request->hasFile('profile_picture')) {
-            $validated['profile_picture'] = $request->file('profile_picture')->store('avatars', 'public');
-        } else {
-            unset($validated['profile_picture']);
-        }
+        unset($validated['profile_picture']);
 
         $user->update($validated);
+
+        if ($request->hasFile('profile_picture')) {
+            $user->syncAvatarFromUpload($request->file('profile_picture'));
+        }
 
         return back()->with('success', 'Profile updated successfully.');
     }
