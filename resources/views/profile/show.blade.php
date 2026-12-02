@@ -15,7 +15,7 @@
         <div class="card card-portal p-4 mb-4">
             <h3 class="h6 fw-bold mb-3">Edit information</h3>
             <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
-                @csrf @method('PUT')
+                @csrf
                 <div class="row g-3">
                     <div class="col-md-6"><label class="form-label">Full name</label><input name="name" class="form-control" value="{{ $user->name }}" required></div>
                     <div class="col-md-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ $user->email }}" required></div>
@@ -23,9 +23,9 @@
                     <div class="col-12"><label class="form-label">Your status (visible to residents)</label><textarea name="status_note" class="form-control" rows="2" placeholder="e.g. At campus, back Friday…">{{ old('status_note', $user->status_note) }}</textarea></div>
                     <div class="col-md-6">
                         <label class="form-label">New profile picture</label>
-                        <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/jpeg,image/png,image/gif,image/webp">
+                        <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*">
                         @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                        <p class="form-text mb-0">JPG, PNG, GIF, or WebP, up to 5 MB.</p>
+                        <p class="form-text mb-0">Any common photo format, up to 10 MB.</p>
                     </div>
                 </div>
                 <button class="btn btn-navy mt-3">Save changes</button>

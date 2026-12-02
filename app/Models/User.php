@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Rules\AcceptableProfilePicture;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -98,12 +99,20 @@ class User extends Authenticatable
     public function syncAvatarFromUpload(UploadedFile $file): void
     {
         if (! $file->isValid()) {
-            throw new \InvalidArgumentException('The uploaded profile picture could not be read.');
+            throw new \InvalidArgumentException(AcceptableProfilePicture::uploadErrorMessage($file));
         }
 
         $contents = $file->getContent();
+        if ($contents === '' && is_string($path = $file->getRealPath() ?: $file->getPathname())) {
+            $contents = (string) @file_get_contents($path);
+        }
+
         if ($contents === '') {
             throw new \InvalidArgumentException('The uploaded profile picture is empty.');
+        }
+
+        if (! AcceptableProfilePicture::looksLikeImage($file)) {
+            throw new \InvalidArgumentException('That file does not look like an image.');
         }
 
         $mime = $file->getMimeType();

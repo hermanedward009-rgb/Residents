@@ -29,7 +29,7 @@ class AvatarUploadTest extends TestCase
         $this->assertNotFalse($jpeg);
         $file = UploadedFile::fake()->createWithContent('avatar.jpg', $jpeg);
 
-        $response = $this->actingAs($user)->put(route('profile.update'), [
+        $response = $this->actingAs($user)->post(route('profile.update'), [
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,

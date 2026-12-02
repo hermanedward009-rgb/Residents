@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CleaningSchedule;
+use App\Rules\AcceptableProfilePicture;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,7 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['required', 'regex:/^\d{10}$/', Rule::unique('users')->ignore($user->id)],
             'status_note' => ['nullable', 'string', 'max:500'],
-            'profile_picture' => ['nullable', 'file', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'],
+            'profile_picture' => ['nullable', 'file', 'max:10240', new AcceptableProfilePicture],
         ]);
 
         unset($validated['profile_picture']);
@@ -46,7 +47,7 @@ class ProfileController extends Controller
                 return back()
                     ->withInput()
                     ->withErrors([
-                        'profile_picture' => 'Could not save your photo. Use a JPG or PNG under 5 MB and try again.',
+                        'profile_picture' => 'Could not save your photo. Try a different image under 10 MB.',
                     ]);
             }
         }

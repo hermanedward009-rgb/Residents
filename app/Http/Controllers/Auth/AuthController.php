@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Room;
 use App\Models\User;
+use App\Rules\AcceptableProfilePicture;
 use App\Services\PortalNotifier;
 use App\Services\RoomRegistrationGuard;
 use Illuminate\Http\RedirectResponse;
@@ -157,7 +158,7 @@ class AuthController extends Controller
             'phone' => ['required', 'regex:/^\d{10}$/', 'unique:users,phone'],
             'room_id' => ['required', Rule::exists('rooms', 'id')],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'profile_picture' => ['required', 'file', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'],
+            'profile_picture' => ['required', 'file', 'max:10240', new AcceptableProfilePicture('required')],
         ]);
 
         $fullName = trim($validated['first_name'].' '.$validated['second_name']);
@@ -194,7 +195,7 @@ class AuthController extends Controller
             return back()
                 ->withInput()
                 ->withErrors([
-                    'profile_picture' => 'Could not save your photo. Use a JPG or PNG under 5 MB and try again.',
+                    'profile_picture' => 'Could not save your photo. Try a different image under 10 MB.',
                 ]);
         }
 
