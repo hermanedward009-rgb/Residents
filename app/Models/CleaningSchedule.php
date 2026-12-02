@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
@@ -36,7 +35,7 @@ class CleaningSchedule extends Model
 
     public function dayName(): string
     {
-        return Carbon::now()->startOfWeek()->addDays($this->day_of_week)->format('l');
+        return self::dayNames()[$this->day_of_week] ?? 'Day';
     }
 
     public function facilityLabel(): string

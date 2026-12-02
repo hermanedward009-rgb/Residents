@@ -13,8 +13,10 @@
     <div class="col-md-4">
         <div class="card stat-card stat-card--blue p-4 h-100">
             <div class="text-muted">Payments to verify</div>
-            <div class="display-6 fw-bold" style="color:var(--navy)">{{ $pendingPayments }}</div>
-            <a href="{{ route('admin.electricity') }}" class="small">Open</a>
+            <div class="display-6 fw-bold" style="color:var(--navy)">{{ $pendingPayments + $pendingInternet }}</div>
+            <div class="small text-muted">Electricity {{ $pendingPayments }} · Internet {{ $pendingInternet }}</div>
+            <a href="{{ route('admin.electricity') }}" class="small me-2">Electricity</a>
+            <a href="{{ route('admin.internet') }}" class="small">Internet</a>
         </div>
     </div>
     <div class="col-md-4">

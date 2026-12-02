@@ -12,6 +12,10 @@ class InternetPayment extends Model
         'room_id',
         'amount',
         'payment_date',
+        'status',
+        'admin_notes',
+        'verified_by',
+        'verified_at',
     ];
 
     protected function casts(): array
@@ -19,6 +23,7 @@ class InternetPayment extends Model
         return [
             'amount' => 'decimal:2',
             'payment_date' => 'date',
+            'verified_at' => 'datetime',
         ];
     }
 
@@ -30,5 +35,10 @@ class InternetPayment extends Model
     public function room(): BelongsTo
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public function verifier(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
     }
 }

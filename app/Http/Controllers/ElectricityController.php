@@ -111,6 +111,9 @@ class ElectricityController extends Controller
             route('admin.electricity')
         );
 
-        return redirect()->route('electricity.index')->with('success', 'Payment submitted — pending verification.');
+        return redirect()->route('electricity.index')->with(
+            'success',
+            'Transaction submitted successfully. Wait for approval from the admin.'
+        );
     }
 }

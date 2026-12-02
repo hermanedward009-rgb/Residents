@@ -46,7 +46,8 @@
         @if($user?->isAdmin())
             <div class="nav-section-label">Administration</div>
             <a class="nav-link" href="{{ route('admin.registrations') }}"><i class="bi bi-people me-2"></i>Residents</a>
-            <a class="nav-link" href="{{ route('admin.electricity') }}"><i class="bi bi-check2-square me-2"></i>Verify Payments</a>
+            <a class="nav-link" href="{{ route('admin.electricity') }}"><i class="bi bi-check2-square me-2"></i>Verify electricity</a>
+            <a class="nav-link" href="{{ route('admin.internet') }}"><i class="bi bi-wifi me-2"></i>Verify internet</a>
             <a class="nav-link {{ request()->routeIs('admin.cleaning') && !request()->routeIs('admin.cleaning.toilets*') ? 'active' : '' }}" href="{{ route('admin.cleaning') }}"><i class="bi bi-calendar-check me-2"></i>Room schedules</a>
             <a class="nav-link {{ request()->routeIs('admin.cleaning.toilets*') ? 'active' : '' }}" href="{{ route('admin.cleaning.toilets') }}"><i class="bi bi-droplet-fill me-2"></i>Manage toilet rota</a>
             <a class="nav-link" href="{{ route('admin.reports') }}"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports</a>

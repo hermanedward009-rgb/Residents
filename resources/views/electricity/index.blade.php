@@ -39,7 +39,12 @@
             <tbody>
             @forelse($payments as $p)
                 <tr>
-                    <td>{{ $p->user->name }}</td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ $p->user->avatarUrl() }}" width="40" height="40" class="rounded-circle border border-2 border-white shadow-sm" alt="">
+                            <span class="resident-name">{{ $p->user->name }}</span>
+                        </div>
+                    </td>
                     <td>{{ $p->room->label }}</td>
                     <td>{{ number_format($p->amount) }}</td>
                     <td>{{ $p->payment_date->format('Y-m-d') }}</td>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\ElectricityPayment;
+use App\Models\InternetPayment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ class AdminDashboardController extends Controller
     {
         $pendingRegistrations = User::where('approval_status', 'pending')->count();
         $pendingPayments = ElectricityPayment::where('status', 'pending')->count();
+        $pendingInternet = InternetPayment::where('status', 'pending')->count();
         $recentLogs = ActivityLog::with('user')->latest()->take(10)->get();
         $activityCount = ActivityLog::count();
         $notificationCount = DB::table('notifications')->count();
@@ -23,6 +25,7 @@ class AdminDashboardController extends Controller
         return view('admin.dashboard', compact(
             'pendingRegistrations',
             'pendingPayments',
+            'pendingInternet',
             'recentLogs',
             'activityCount',
             'notificationCount'

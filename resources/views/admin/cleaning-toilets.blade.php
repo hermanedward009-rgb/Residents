@@ -70,8 +70,8 @@
     @csrf
     <div class="card card-portal mb-3 border-0 bg-transparent shadow-none">
         <div class="card-body px-0 pt-0">
-            <h2 class="h6 fw-bold mb-1">Step 2 — Weekly day-by-day rota</h2>
-            <p class="small text-muted mb-0">Pick which member is on duty each day (only members assigned to that toilet in step 1 appear).</p>
+            <h2 class="h6 fw-bold mb-1">Step 2 — Weekly day-by-day rota (fixed)</h2>
+            <p class="small text-muted mb-0">Pick who cleans each weekday. Assignments stay the same until you edit and save — nothing rotates automatically.</p>
         </div>
     </div>
 
@@ -88,11 +88,7 @@
                     <i class="bi bi-{{ $icon }} text-success fs-5"></i>
                     <h2 class="h6 mb-0 fw-bold">{{ $title }} — weekly rota</h2>
                 </div>
-                <div class="btn-group btn-group-sm">
-                    <button type="button" class="btn btn-outline-secondary" onclick="rotateToiletDays('{{ $facility }}', -1)"><i class="bi bi-arrow-left-circle"></i> Rotate</button>
-                    <button type="button" class="btn btn-outline-secondary" onclick="rotateToiletDays('{{ $facility }}', 1)"><i class="bi bi-arrow-right-circle"></i> Rotate</button>
-                    <button type="button" class="btn btn-outline-danger" onclick="clearToiletRow('{{ $facility }}')">Clear</button>
-                </div>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearToiletRow('{{ $facility }}')">Clear week</button>
             </div>
             @if($pool->isEmpty())
                 <div class="alert alert-warning m-3 mb-0 small">Assign at least one member to the <strong>{{ strtolower($title) }}</strong> in step 1 first.</div>
@@ -152,20 +148,6 @@
 
 @push('scripts')
 <script>
-    function rotateToiletDays(facility, direction) {
-        const selects = [];
-        for (let d = 0; d < 7; d++) {
-            const el = document.querySelector(`select[name="timetable[${facility}][${d}]"]`);
-            selects.push(el ? el.value : '');
-        }
-        const rotated = direction < 0
-            ? [...selects.slice(1), selects[0]]
-            : [selects[6], ...selects.slice(0, 6)];
-        for (let d = 0; d < 7; d++) {
-            const el = document.querySelector(`select[name="timetable[${facility}][${d}]"]`);
-            if (el) el.value = rotated[d];
-        }
-    }
     function clearToiletRow(facility) {
         if (!confirm('Clear all assignments for this toilet?')) return;
         for (let d = 0; d < 7; d++) {

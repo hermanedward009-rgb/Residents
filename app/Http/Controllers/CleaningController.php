@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\CleaningCompletion;
 use App\Models\CleaningSchedule;
 use App\Models\User;
-use Carbon\Carbon;
 
 class CleaningController extends Controller
 {
@@ -13,12 +12,13 @@ class CleaningController extends Controller
     {
         $schedules = CleaningSchedule::with(['room.activeResidents', 'resident.room'])
             ->orderBy('day_of_week')
-            ->orderBy('sort_order')
             ->get();
+
+        $dayNames = CleaningSchedule::dayNames();
 
         $days = collect(range(0, 6))->map(fn ($d) => [
             'day' => $d,
-            'name' => Carbon::now()->startOfWeek()->addDays($d)->format('l'),
+            'name' => $dayNames[$d] ?? 'Day',
             'items' => $schedules->where('day_of_week', $d),
         ]);
 
