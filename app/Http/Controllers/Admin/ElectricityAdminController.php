@@ -9,6 +9,7 @@ use App\Models\ElectricitySetting;
 use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class ElectricityAdminController extends Controller
 {
@@ -77,5 +78,21 @@ class ElectricityAdminController extends Controller
         ActivityLog::record('electricity_settings', 'Electricity contribution settings updated');
 
         return back()->with('success', 'Contribution settings saved.');
+    }
+
+    public function destroy(ElectricityPayment $payment)
+    {
+        $payment->loadMissing('user');
+
+        if ($payment->receipt_path) {
+            Storage::disk('public')->delete($payment->receipt_path);
+        }
+
+        $label = "{$payment->user->name} · TZS ".number_format($payment->amount);
+        $payment->delete();
+
+        ActivityLog::record('electricity_deleted', "Deleted electricity payment {$label}");
+
+        return back()->with('success', 'Electricity payment deleted.');
     }
 }

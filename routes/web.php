@@ -104,11 +104,13 @@ Route::middleware(['auth', 'approved', 'password.changed', 'admin'])->prefix('ad
     Route::get('/electricity', [ElectricityAdminController::class, 'index'])->name('electricity');
     Route::post('/electricity/{payment}/verify', [ElectricityAdminController::class, 'verify'])->name('electricity.verify');
     Route::post('/electricity/{payment}/reject', [ElectricityAdminController::class, 'reject'])->name('electricity.reject');
+    Route::delete('/electricity/{payment}', [ElectricityAdminController::class, 'destroy'])->name('electricity.destroy');
     Route::post('/electricity/settings', [ElectricityAdminController::class, 'updateSettings'])->name('electricity.settings');
 
     Route::get('/internet', [InternetAdminController::class, 'index'])->name('internet');
     Route::post('/internet/{payment}/verify', [InternetAdminController::class, 'verify'])->name('internet.verify');
     Route::post('/internet/{payment}/reject', [InternetAdminController::class, 'reject'])->name('internet.reject');
+    Route::delete('/internet/{payment}', [InternetAdminController::class, 'destroy'])->name('internet.destroy');
 
     Route::get('/cleaning', [CleaningAdminController::class, 'index'])->name('cleaning');
     Route::get('/cleaning/toilets', [CleaningAdminController::class, 'toiletTimetable'])->name('cleaning.toilets');

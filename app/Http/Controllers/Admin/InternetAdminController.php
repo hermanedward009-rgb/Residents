@@ -59,4 +59,15 @@ class InternetAdminController extends Controller
 
         return back()->with('success', 'Internet payment rejected.');
     }
+
+    public function destroy(InternetPayment $payment)
+    {
+        $payment->loadMissing('user');
+        $label = "{$payment->user->name} · TZS ".number_format($payment->amount);
+        $payment->delete();
+
+        ActivityLog::record('internet_deleted', "Deleted internet payment {$label}");
+
+        return back()->with('success', 'Internet payment deleted.');
+    }
 }

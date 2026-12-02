@@ -46,6 +46,11 @@
                     @elseif($p->admin_notes)
                         <span class="small text-muted" title="{{ $p->admin_notes }}">Note</span>
                     @endif
+                    <form class="d-inline" method="POST" action="{{ route('admin.internet.destroy', $p) }}" onsubmit="return confirm('Permanently delete this internet payment for {{ $p->user->name }}?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
                 </td>
             </tr>
         @empty

@@ -64,6 +64,11 @@
                         </div>
                     @endif
                     @if($p->receipt_path)<a href="{{ asset('storage/'.$p->receipt_path) }}" target="_blank" class="btn btn-sm btn-link">Receipt</a>@endif
+                    <form class="d-inline" method="POST" action="{{ route('admin.electricity.destroy', $p) }}" onsubmit="return confirm('Permanently delete this electricity payment for {{ $p->user->name }}?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
                 </td>
             </tr>
         @endforeach
