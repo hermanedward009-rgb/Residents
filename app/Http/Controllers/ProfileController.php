@@ -30,7 +30,7 @@ class ProfileController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['required', 'regex:/^\d{10}$/', Rule::unique('users')->ignore($user->id)],
             'status_note' => ['nullable', 'string', 'max:500'],
-            'profile_picture' => ['nullable', 'image', 'max:2048'],
+            'profile_picture' => ['nullable', 'file', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'],
         ]);
 
         unset($validated['profile_picture']);
@@ -38,7 +38,17 @@ class ProfileController extends Controller
         $user->update($validated);
 
         if ($request->hasFile('profile_picture')) {
-            $user->syncAvatarFromUpload($request->file('profile_picture'));
+            try {
+                $user->syncAvatarFromUpload($request->file('profile_picture'));
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()
+                    ->withInput()
+                    ->withErrors([
+                        'profile_picture' => 'Could not save your photo. Use a JPG or PNG under 5 MB and try again.',
+                    ]);
+            }
         }
 
         return back()->with('success', 'Profile updated successfully.');

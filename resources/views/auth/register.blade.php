@@ -52,7 +52,9 @@
     </div>
     <div class="mb-3">
         <label class="form-label">Your photo <span class="text-danger">*</span></label>
-        <input type="file" name="profile_picture" class="form-control" accept="image/*" required>
+        <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/jpeg,image/png,image/gif,image/webp" required>
+        @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+        <p class="form-text mb-0">JPG, PNG, GIF, or WebP, up to 5 MB.</p>
     </div>
     <button type="submit" class="btn btn-navy w-100 py-2">Submit registration</button>
 </form>

@@ -97,21 +97,30 @@ class User extends Authenticatable
 
     public function syncAvatarFromUpload(UploadedFile $file): void
     {
-        $path = $file->getRealPath();
-        if ($path === false) {
-            return;
+        if (! $file->isValid()) {
+            throw new \InvalidArgumentException('The uploaded profile picture could not be read.');
         }
 
-        $contents = file_get_contents($path);
-        if ($contents === false) {
-            return;
+        $contents = $file->getContent();
+        if ($contents === '') {
+            throw new \InvalidArgumentException('The uploaded profile picture is empty.');
+        }
+
+        $mime = $file->getMimeType();
+        if (! is_string($mime) || $mime === '' || $mime === 'application/octet-stream') {
+            $mime = match (strtolower($file->getClientOriginalExtension())) {
+                'png' => 'image/png',
+                'gif' => 'image/gif',
+                'webp' => 'image/webp',
+                default => 'image/jpeg',
+            };
         }
 
         $this->avatar()->updateOrCreate(
             ['user_id' => $this->id],
             [
-                'mime_type' => $file->getMimeType() ?: 'image/jpeg',
-                'data' => $contents,
+                'mime_type' => $mime,
+                'data' => base64_encode($contents),
             ]
         );
 

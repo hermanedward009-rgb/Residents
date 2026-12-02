@@ -157,7 +157,7 @@ class AuthController extends Controller
             'phone' => ['required', 'regex:/^\d{10}$/', 'unique:users,phone'],
             'room_id' => ['required', Rule::exists('rooms', 'id')],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'profile_picture' => ['required', 'image', 'max:4096'],
+            'profile_picture' => ['required', 'file', 'mimes:jpeg,jpg,png,gif,webp', 'max:5120'],
         ]);
 
         $fullName = trim($validated['first_name'].' '.$validated['second_name']);
@@ -185,7 +185,18 @@ class AuthController extends Controller
             'approval_status' => 'pending',
         ]);
 
-        $user->syncAvatarFromUpload($request->file('profile_picture'));
+        try {
+            $user->syncAvatarFromUpload($request->file('profile_picture'));
+        } catch (\Throwable $e) {
+            report($e);
+            $user->delete();
+
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'profile_picture' => 'Could not save your photo. Use a JPG or PNG under 5 MB and try again.',
+                ]);
+        }
 
         ActivityLog::record('registration', "{$user->name} registered for {$room->label}", $user);
         $notifier->notifyAdmins(

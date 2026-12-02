@@ -21,7 +21,12 @@
                     <div class="col-md-6"><label class="form-label">Email</label><input name="email" type="email" class="form-control" value="{{ $user->email }}" required></div>
                     <div class="col-md-6"><label class="form-label">Phone (10 digits)</label><input name="phone" class="form-control" value="{{ $user->phone }}" pattern="\d{10}" maxlength="10" required></div>
                     <div class="col-12"><label class="form-label">Your status (visible to residents)</label><textarea name="status_note" class="form-control" rows="2" placeholder="e.g. At campus, back Friday…">{{ old('status_note', $user->status_note) }}</textarea></div>
-                    <div class="col-md-6"><label class="form-label">New profile picture</label><input type="file" name="profile_picture" class="form-control" accept="image/*"></div>
+                    <div class="col-md-6">
+                        <label class="form-label">New profile picture</label>
+                        <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/jpeg,image/png,image/gif,image/webp">
+                        @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        <p class="form-text mb-0">JPG, PNG, GIF, or WebP, up to 5 MB.</p>
+                    </div>
                 </div>
                 <button class="btn btn-navy mt-3">Save changes</button>
             </form>

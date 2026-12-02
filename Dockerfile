@@ -6,6 +6,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 
+RUN printf '%s\n' \
+    'upload_max_filesize=10M' \
+    'post_max_size=12M' \
+    'memory_limit=256M' \
+    > /usr/local/etc/php/conf.d/uploads.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /var/www/html

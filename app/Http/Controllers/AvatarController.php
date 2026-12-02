@@ -15,8 +15,13 @@ class AvatarController extends Controller
             abort(404);
         }
 
-        return response($avatar->data, 200, [
-            'Content-Type' => $avatar->mime_type,
+        $bytes = $avatar->imageBytes();
+        if ($bytes === '') {
+            abort(404);
+        }
+
+        return response($bytes, 200, [
+            'Content-Type' => $avatar->mime_type ?: 'image/jpeg',
             'Cache-Control' => 'public, max-age=86400',
         ]);
     }

@@ -38,7 +38,7 @@ class ImportProfileAvatarsToDatabase extends Command
 
                 $user->avatar()->create([
                     'mime_type' => $mime,
-                    'data' => $contents,
+                    'data' => base64_encode($contents),
                 ]);
 
                 Storage::disk('public')->delete($user->profile_picture);
