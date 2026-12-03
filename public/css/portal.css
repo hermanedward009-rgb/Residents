@@ -1594,28 +1594,59 @@ code.user-select-all {
 
 .auth-mockup-art-frame {
     position: relative;
-    min-height: 220px;
+    min-height: 260px;
     height: 100%;
     background: #0b1a2d;
+    overflow: hidden;
 }
 
-.auth-mockup-art-img {
-    width: 100%;
-    height: 100%;
-    min-height: 220px;
-    object-fit: cover;
-    object-position: center;
+.auth-house-slideshow {
+    position: absolute;
+    inset: 0;
+}
+
+.auth-house-slide {
+    position: absolute;
+    inset: 0;
+    background-image: var(--slide);
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transform: scale(1.03);
+    transition: opacity 1.2s ease, transform 8s ease;
+    will-change: opacity, transform;
+}
+
+.auth-house-slide.active {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.auth-mockup-art-shade {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(8, 21, 37, 0.08) 0%,
+        rgba(8, 21, 37, 0.12) 40%,
+        rgba(8, 21, 37, 0.75) 100%
+    );
 }
 
 .auth-mockup-art-caption {
     position: absolute;
+    z-index: 2;
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 1.25rem 1.5rem;
+    padding: 1rem 1.25rem 1.15rem;
+    display: flex;
     flex-direction: column;
     align-items: flex-start;
-    background: linear-gradient(180deg, transparent, rgba(8, 21, 37, 0.85));
+    pointer-events: none;
 }
 
 @media (min-width: 992px) {
@@ -1627,24 +1658,23 @@ code.user-select-all {
         min-height: 100%;
     }
 
-    .auth-mockup-art-img {
-        min-height: 100%;
+    .auth-mockup-art-caption {
+        padding: 1.35rem 1.75rem 1.5rem;
     }
 }
 
 @media (max-width: 991.98px) {
     .auth-mockup-art-frame {
+        min-height: min(42vh, 320px);
         border-radius: 1.5rem 1.5rem 0 0;
-        max-height: 200px;
-        overflow: hidden;
-    }
-
-    .auth-mockup-art-img {
-        max-height: 200px;
     }
 
     .auth-split-body {
         align-items: flex-start;
         padding-top: 0.75rem;
+    }
+
+    .auth-mockup-form-inner {
+        padding-top: 1.5rem;
     }
 }

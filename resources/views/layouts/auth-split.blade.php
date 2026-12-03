@@ -7,7 +7,7 @@
     <title>@yield('title') — BLOCK L</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=16" rel="stylesheet">
+    <link href="/css/portal.css?v=17" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
 </head>
 <body class="auth-split-body">
@@ -21,11 +21,17 @@
                 </div>
             </div>
             <div class="col-lg-6 auth-mockup-art order-1 order-lg-2">
-                <div class="auth-mockup-art-frame">
-                    <img src="{{ asset('images/auth-portal-hero.jpg') }}" alt="" class="auth-mockup-art-img" width="640" height="800" loading="eager" decoding="async">
-                    <div class="auth-mockup-art-caption d-none d-lg-flex">
-                        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle mb-2">Community portal</span>
-                        <p class="small mb-0 text-white-50">Electricity · toilets · chat · announcements</p>
+                <div class="auth-mockup-art-frame" aria-hidden="true">
+                    <div class="auth-house-slideshow" id="authHouseSlideshow">
+                        <div class="auth-house-slide active" style="--slide:url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&amp;fit=crop&amp;w=1600&amp;q=85')"></div>
+                        <div class="auth-house-slide" style="--slide:url('https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&amp;fit=crop&amp;w=1600&amp;q=85')"></div>
+                        <div class="auth-house-slide" style="--slide:url('https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&amp;fit=crop&amp;w=1600&amp;q=85')"></div>
+                        <div class="auth-house-slide" style="--slide:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&amp;fit=crop&amp;w=1600&amp;q=85')"></div>
+                    </div>
+                    <div class="auth-mockup-art-shade"></div>
+                    <div class="auth-mockup-art-caption">
+                        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle mb-2">Block L housing</span>
+                        <p class="small mb-0 text-white-50">Homes, rooms &amp; community — your residents portal</p>
                     </div>
                 </div>
             </div>
@@ -33,6 +39,20 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+(() => {
+    const slides = document.querySelectorAll('#authHouseSlideshow .auth-house-slide');
+    if (slides.length < 2) {
+        return;
+    }
+    let i = 0;
+    setInterval(() => {
+        slides[i].classList.remove('active');
+        i = (i + 1) % slides.length;
+        slides[i].classList.add('active');
+    }, 6000);
+})();
+</script>
 @stack('scripts')
 </body>
 </html>
