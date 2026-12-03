@@ -1460,3 +1460,191 @@ code.user-select-all {
         border-radius: 1.1rem;
     }
 }
+
+/* —— Auth mockup (sign in / sign up card) —— */
+.auth-split-body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 0.85rem;
+    background:
+        radial-gradient(circle at 15% 20%, rgba(20, 184, 166, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 10%, rgba(30, 58, 95, 0.1), transparent 40%),
+        #e8eef5;
+}
+
+.auth-mockup-shell {
+    width: 100%;
+    max-width: 980px;
+    margin: 0 auto;
+}
+
+.auth-mockup-card {
+    background: #fff;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    border: 1px solid rgba(30, 58, 95, 0.08);
+}
+
+.auth-mockup-form-inner {
+    padding: clamp(1.35rem, 4vw, 2.5rem) clamp(1.25rem, 4vw, 2.75rem);
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.auth-mockup-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--grey-muted);
+    margin-bottom: 0.75rem;
+}
+
+.auth-mockup-title {
+    font-size: clamp(1.65rem, 4vw, 2rem);
+    font-weight: 800;
+    color: #0d4f4f;
+    letter-spacing: -0.02em;
+}
+
+.auth-mockup-lead {
+    font-size: 0.9rem;
+    color: var(--grey-muted);
+    line-height: 1.5;
+}
+
+.auth-mockup-label {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #1e293b;
+    margin-bottom: 0.35rem;
+}
+
+.auth-mockup-input,
+.auth-mockup-form .form-select.auth-mockup-input {
+    background: #f1f5f4;
+    border: 1px solid transparent;
+    border-radius: 0.65rem;
+    padding: 0.72rem 0.95rem;
+    font-size: 0.95rem;
+    box-shadow: none;
+}
+
+.auth-mockup-input:focus,
+.auth-mockup-form .form-select.auth-mockup-input:focus {
+    background: #fff;
+    border-color: rgba(13, 79, 79, 0.35);
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.2);
+}
+
+.auth-mockup-password-wrap {
+    position: relative;
+}
+
+.auth-mockup-password-wrap .auth-mockup-input {
+    padding-right: 2.75rem;
+}
+
+.auth-mockup-eye {
+    position: absolute;
+    right: 0.65rem;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: var(--grey-muted);
+    padding: 0.25rem;
+    line-height: 1;
+}
+
+.auth-mockup-btn-primary {
+    background: linear-gradient(145deg, #0d6b6b, #0a5252);
+    color: #fff;
+    font-weight: 700;
+    border: none;
+    border-radius: 999px;
+    padding: 0.72rem 1.25rem;
+    box-shadow: 0 10px 24px rgba(13, 107, 107, 0.28);
+}
+
+.auth-mockup-btn-primary:hover,
+.auth-mockup-btn-primary:focus {
+    background: linear-gradient(145deg, #0a5252, #084848);
+    color: #fff;
+}
+
+.auth-mockup-btn-secondary {
+    background: #fff;
+    color: #0d4f4f;
+    font-weight: 600;
+    border: 1px solid rgba(30, 58, 95, 0.18);
+    border-radius: 999px;
+    padding: 0.68rem 1.25rem;
+}
+
+.auth-mockup-btn-secondary:hover {
+    background: #f8fafc;
+    color: #0a5252;
+    border-color: rgba(13, 79, 79, 0.35);
+}
+
+.auth-mockup-art-frame {
+    position: relative;
+    min-height: 220px;
+    height: 100%;
+    background: #0b1a2d;
+}
+
+.auth-mockup-art-img {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    object-fit: cover;
+    object-position: center;
+}
+
+.auth-mockup-art-caption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1.25rem 1.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    background: linear-gradient(180deg, transparent, rgba(8, 21, 37, 0.85));
+}
+
+@media (min-width: 992px) {
+    .auth-mockup-row {
+        min-height: min(88vh, 640px);
+    }
+
+    .auth-mockup-art-frame {
+        min-height: 100%;
+    }
+
+    .auth-mockup-art-img {
+        min-height: 100%;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .auth-mockup-art-frame {
+        border-radius: 1.5rem 1.5rem 0 0;
+        max-height: 200px;
+        overflow: hidden;
+    }
+
+    .auth-mockup-art-img {
+        max-height: 200px;
+    }
+
+    .auth-split-body {
+        align-items: flex-start;
+        padding-top: 0.75rem;
+    }
+}

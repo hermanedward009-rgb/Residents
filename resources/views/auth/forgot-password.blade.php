@@ -1,18 +1,18 @@
 @extends('layouts.auth-split')
 @section('title', 'Forgot password')
 @section('content')
-<h2 class="h3 fw-bold mb-1" style="color: var(--navy)">Recover password</h2>
-<p class="text-muted small mb-4">Enter the <strong>10-digit phone</strong> you used when registering. A temporary password will be sent by SMS (demo: logged locally).</p>
+<h1 class="auth-mockup-title mb-1">Forgot password</h1>
+<p class="auth-mockup-lead mb-4">Enter the <strong>10-digit phone</strong> from your registration. We send a temporary password by SMS (demo: logged locally).</p>
 @if($errors->any())
     <div class="alert alert-danger small py-2">{{ $errors->first() }}</div>
 @endif
-<form method="POST" action="{{ route('password.forgot.send') }}">
+<form method="POST" action="{{ route('password.forgot.send') }}" class="auth-mockup-form">
     @csrf
     <div class="mb-4">
-        <label class="form-label">Phone number</label>
-        <input type="text" name="phone" class="form-control" pattern="\d{10}" maxlength="10" value="{{ old('phone') }}" required autofocus>
+        <label class="form-label auth-mockup-label">Phone number</label>
+        <input type="text" name="phone" class="form-control auth-mockup-input" pattern="\d{10}" maxlength="10" value="{{ old('phone') }}" required autofocus>
     </div>
-    <button type="submit" class="btn btn-navy w-100 py-2">Send temporary password</button>
+    <button type="submit" class="btn auth-mockup-btn-primary w-100">Send temporary password</button>
+    <a href="{{ route('login') }}" class="btn auth-mockup-btn-secondary w-100 mt-2">Back to sign in</a>
 </form>
-<p class="text-center mt-3 mb-0 small"><a href="{{ route('login') }}">Back to sign in</a></p>
 @endsection
