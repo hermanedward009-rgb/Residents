@@ -16,7 +16,7 @@
     data-prompt-push="{{ session('prompt_push') ? '1' : '0' }}"
 >
 @php
-    $user = auth()->user();
+    $user = auth()->user()?->loadMissing('avatar');
     $unread = $user ? $user->unreadNotifications()->count() : 0;
 @endphp
 

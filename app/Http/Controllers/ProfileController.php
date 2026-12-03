@@ -12,7 +12,7 @@ class ProfileController extends Controller
 {
     public function show()
     {
-        $user = Auth::user()->load('room');
+        $user = Auth::user()->load(['room', 'avatar']);
         $schedules = CleaningSchedule::with('room')->orderBy('day_of_week')->get();
         $mySchedules = $user->room
             ? CleaningSchedule::where('room_id', $user->room_id)->get()
@@ -78,7 +78,12 @@ class ProfileController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Profile photo updated.');
+        $user = $user->fresh(['avatar', 'room']);
+        Auth::setUser($user);
+
+        return redirect()
+            ->route('profile.show')
+            ->with('success', 'Profile photo updated.');
     }
 
     public function updatePassword(Request $request)

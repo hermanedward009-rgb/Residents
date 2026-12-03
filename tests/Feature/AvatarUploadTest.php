@@ -56,7 +56,7 @@ class AvatarUploadTest extends TestCase
             'profile_picture' => $file,
         ]);
 
-        $response->assertRedirect();
+        $response->assertRedirect(route('profile.show'));
 
         $user->refresh();
         $this->assertNotNull($user->avatar);

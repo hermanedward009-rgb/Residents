@@ -20,9 +20,12 @@ class AvatarController extends Controller
             abort(404);
         }
 
+        $etag = '"'.md5($bytes).'"';
+
         return response($bytes, 200, [
             'Content-Type' => $avatar->mime_type ?: 'image/jpeg',
-            'Cache-Control' => 'public, max-age=86400',
+            'Cache-Control' => 'public, max-age=300, must-revalidate',
+            'ETag' => $etag,
         ]);
     }
 }

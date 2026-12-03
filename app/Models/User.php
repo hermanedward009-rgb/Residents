@@ -86,12 +86,15 @@ class User extends Authenticatable
 
     public function avatarUrl(): string
     {
-        if ($this->profile_picture && Storage::disk('public')->exists($this->profile_picture)) {
-            return asset('storage/'.$this->profile_picture).'?v='.($this->updated_at?->timestamp ?? time());
+        $avatar = $this->relationLoaded('avatar') ? $this->avatar : $this->avatar()->first();
+        if ($avatar !== null && $avatar->imageBytes() !== '') {
+            return route('users.avatar', $this).'?v='.($avatar->updated_at?->getTimestamp() ?? time());
         }
 
-        if ($this->avatar && $this->avatar->imageBytes() !== '') {
-            return route('users.avatar', $this).'?v='.($this->avatar->updated_at?->timestamp ?? time());
+        if ($this->profile_picture && Storage::disk('public')->exists($this->profile_picture)) {
+            $version = Storage::disk('public')->lastModified($this->profile_picture);
+
+            return asset('storage/'.$this->profile_picture).'?v='.$version;
         }
 
         $initial = urlencode(mb_substr($this->name, 0, 1));
@@ -106,9 +109,8 @@ class User extends Authenticatable
         }
 
         $processed = app(ProfilePhotoProcessor::class)->process($file);
-        $path = 'avatars/user-'.$this->id.'.jpg';
 
-        if ($this->profile_picture && $this->profile_picture !== $path) {
+        if ($this->profile_picture) {
             try {
                 Storage::disk('public')->delete($this->profile_picture);
             } catch (\Throwable) {
@@ -116,14 +118,16 @@ class User extends Authenticatable
             }
         }
 
+        $path = sprintf('avatars/user-%d-%d.jpg', $this->id, now()->getTimestamp());
         $storedOnDisk = Storage::disk('public')->put($path, $processed['bytes']);
         if ($storedOnDisk === false) {
             throw new \InvalidArgumentException('Could not save your photo on the server. Try again.');
         }
 
-        $this->forceFill(['profile_picture' => $path])->saveQuietly();
-
         $this->persistAvatarInDatabase($processed['mime'], $processed['bytes']);
+        $this->unsetRelation('avatar');
+
+        $this->forceFill(['profile_picture' => $path])->save();
     }
 
     /**
