@@ -2,19 +2,29 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exports\ElectricityReportExport;
 use App\Http\Controllers\Controller;
 use App\Models\CleaningCompletion;
 use App\Models\ElectricityPayment;
+use App\Models\ElectricityRoundArchive;
 use App\Models\ElectricitySetting;
 use App\Models\Room;
 use App\Models\User;
+use App\Services\ElectricityRoundReportBuilder;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Exports\ElectricityReportExport;
 
 class ReportController extends Controller
 {
+    public function __construct(
+        protected ElectricityRoundReportBuilder $roundReport,
+    ) {}
+
     public function index()
     {
         $settings = ElectricitySetting::current();
@@ -47,21 +57,114 @@ class ReportController extends Controller
                 ->get();
         }
 
+        $roundSnapshot = $this->roundReport->build($settings);
+        $archivedRounds = ElectricityRoundArchive::query()->orderByDesc('round_number')->get();
+        $suggestedNextRound = ElectricitySetting::nextRoundNumber();
+
         $registrations = User::where('role', 'resident')->latest()->take(50)->get();
         $cleaningLogs = CleaningCompletion::with('room')->latest()->take(50)->get();
 
         return view('admin.reports', compact(
-            'byRoom', 'monthly', 'outstanding', 'registrations', 'cleaningLogs', 'settings'
+            'byRoom',
+            'monthly',
+            'outstanding',
+            'registrations',
+            'cleaningLogs',
+            'settings',
+            'roundSnapshot',
+            'archivedRounds',
+            'suggestedNextRound',
         ));
+    }
+
+    public function electricityRoundPreview(): View
+    {
+        $built = $this->roundReport->build();
+
+        return view('admin.exports.electricity-round-preview', [
+            ...$this->documentViewData(),
+            'all_residents_paid' => $built['all_residents_paid'],
+            'round_active' => $built['round_active'],
+        ]);
+    }
+
+    public function electricityRoundDocument(): View
+    {
+        return view('admin.exports.electricity-round-document', $this->documentViewData());
+    }
+
+    public function electricityRoundDownload(): Response
+    {
+        $pdf = Pdf::loadView('admin.exports.electricity-round-document', $this->documentViewData());
+
+        $round = $this->roundReport->build()['round_number'];
+
+        return $pdf->download('block-l-electricity-round-'.$round.'.pdf');
+    }
+
+    public function electricityRoundArchive(Request $request): RedirectResponse
+    {
+        $data = $this->roundReport->build();
+
+        if (! $data['settings']) {
+            return back()->withErrors(['round' => 'Set the current electricity period before archiving a round.']);
+        }
+
+        if (! $data['all_residents_paid']) {
+            return back()->withErrors(['round' => 'All residents must be marked Paid before this round can be stored. Download the report to track outstanding rooms.']);
+        }
+
+        $roundNumber = $data['round_number'];
+
+        if (ElectricityRoundArchive::query()->where('round_number', $roundNumber)->exists()) {
+            return back()->withErrors(['round' => "Round {$roundNumber} is already archived."]);
+        }
+
+        $pdf = Pdf::loadView('admin.exports.electricity-round-document', $this->documentViewData());
+        $pdfBinary = $pdf->output();
+
+        ElectricityRoundArchive::query()->create([
+            'round_number' => $roundNumber,
+            'electricity_setting_id' => $data['settings']->id,
+            'pdf_data' => base64_encode($pdfBinary),
+            'total_collected' => $data['total_collected'],
+            'resident_count' => $data['rows']->count(),
+            'all_residents_paid' => true,
+            'finalized_at' => now(),
+            'finalized_by' => Auth::id(),
+        ]);
+
+        $nextRound = $roundNumber + 1;
+        ElectricitySetting::query()->create([
+            'round_number' => $nextRound,
+            'contribution_amount' => $data['settings']->contribution_amount,
+            'period_start' => null,
+            'period_end' => null,
+            'notes' => "After archiving round {$roundNumber}. Set new period dates when ready.",
+            'set_by' => Auth::id(),
+        ]);
+
+        return back()->with('success', "Round {$roundNumber} report stored. Active report is now round {$nextRound} — set dates under Verify electricity.");
+    }
+
+    public function electricityRoundArchivedDownload(ElectricityRoundArchive $archive): Response
+    {
+        $binary = base64_decode((string) $archive->pdf_data, true);
+        if ($binary === false) {
+            abort(404);
+        }
+
+        $filename = 'block-l-electricity-round-'.$archive->round_number.'.pdf';
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
     }
 
     public function exportPdf(Request $request)
     {
-        $data = $this->reportData();
-
-        $pdf = Pdf::loadView('admin.exports.electricity-pdf', $data);
-
-        return $pdf->download('block-l-electricity-report.pdf');
+        return redirect()->route('admin.reports.electricity.download');
     }
 
     public function exportExcel(Request $request)
@@ -69,11 +172,17 @@ class ReportController extends Controller
         return Excel::download(new ElectricityReportExport, 'block-l-electricity-report.xlsx');
     }
 
-    protected function reportData(): array
+    protected function documentViewData(): array
     {
+        $built = $this->roundReport->build();
+
         return [
-            'payments' => ElectricityPayment::with(['user', 'room'])->latest()->get(),
-            'settings' => ElectricitySetting::current(),
+            'settings' => $built['settings'],
+            'round_number' => $built['round_number'],
+            'rows' => $built['rows'],
+            'total_collected' => $built['total_collected'],
+            'unpaid_count' => $built['unpaid_count'],
+            'logo_data_uri' => $this->roundReport->logoDataUri(),
         ];
     }
 }
