@@ -7,10 +7,10 @@ use App\Models\ElectricityPayment;
 use App\Models\ElectricitySetting;
 use App\Models\Room;
 use App\Models\User;
+use App\Services\ElectricityPaymentRecorder;
 use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Rule;
 
 class ElectricityController extends Controller
 {
@@ -18,7 +18,7 @@ class ElectricityController extends Controller
     {
         $settings = ElectricitySetting::current();
 
-        $query = ElectricityPayment::with(['user', 'room', 'verifier'])->latest();
+        $query = ElectricityPayment::with(['user.avatar', 'room', 'verifier'])->latest();
 
         if ($request->filled('room_id')) {
             $query->where('room_id', $request->room_id);
@@ -55,7 +55,7 @@ class ElectricityController extends Controller
         }
 
         $rooms = Room::orderBy('number')->get();
-        $residents = User::where('role', 'resident')->where('approval_status', 'approved')->orderBy('name')->get();
+        $residents = User::with('avatar')->where('role', 'resident')->where('approval_status', 'approved')->orderBy('name')->get();
 
         return view('electricity.index', compact('payments', 'summary', 'settings', 'rooms', 'residents'));
     }
@@ -67,42 +67,20 @@ class ElectricityController extends Controller
         return view('electricity.create', compact('user'));
     }
 
-    public function store(Request $request, PortalNotifier $notifier)
+    public function store(Request $request, PortalNotifier $notifier, ElectricityPaymentRecorder $recorder)
     {
         $user = Auth::user();
 
-        $request->merge([
-            'meter_token' => preg_replace('/\s+/', '', (string) $request->input('meter_token')),
-        ]);
-
-        $validated = $request->validate([
-            'amount' => ['required', 'numeric', 'min:1'],
-            'payment_date' => ['required', 'date'],
-            'payment_method' => ['required', 'in:Mobile Money,Bank,Cash,Other'],
-            'meter_token' => [
-                'required',
-                'string',
-                'max:120',
-                Rule::unique('electricity_payments', 'meter_token'),
-            ],
+        $request->validate([
             'receipt' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:6144'],
-        ], [
-            'meter_token.unique' => 'This electricity token was already submitted. Duplicate tokens are not allowed.',
         ]);
 
-        $receiptPath = $request->file('receipt')->store('receipts', 'public');
-
-        $payment = ElectricityPayment::create([
-            'user_id' => $user->id,
-            'room_id' => $user->room_id,
-            'amount' => $validated['amount'],
-            'payment_date' => $validated['payment_date'],
-            'payment_method' => $validated['payment_method'],
-            'transaction_reference' => null,
-            'meter_token' => $validated['meter_token'],
-            'receipt_path' => $receiptPath,
-            'status' => 'pending',
-        ]);
+        $payment = $recorder->record(
+            $request->only(['amount', 'payment_date', 'payment_method', 'meter_token']),
+            $request->file('receipt'),
+            $user,
+            false
+        );
 
         ActivityLog::record('electricity_submitted', "{$user->name} submitted TZS {$payment->amount}");
         $notifier->notifyAdmins(

@@ -66,6 +66,12 @@ class ProfileController extends Controller
 
         $user = Auth::user();
 
+        if (! $user->canUploadProfilePhoto()) {
+            return back()->withErrors([
+                'profile_picture' => 'You have used all '.$user::PROFILE_PHOTO_UPLOAD_LIMIT.' profile photo uploads.',
+            ]);
+        }
+
         try {
             $user->syncAvatarFromUpload($request->file('profile_picture'));
         } catch (\InvalidArgumentException $e) {

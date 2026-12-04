@@ -38,6 +38,7 @@ chmod -R 775 storage bootstrap/cache
 
 php artisan migrate --force
 php artisan portal:import-avatars 2>/dev/null || true
+php artisan portal:import-receipts 2>/dev/null || true
 php artisan portal:ensure-admin
 php artisan storage:link 2>/dev/null || true
 php artisan view:clear 2>/dev/null || true

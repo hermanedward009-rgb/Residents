@@ -1,6 +1,9 @@
 @extends('layouts.app')
 @section('page-title', 'Verify electricity')
 @section('content')
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{{ route('admin.electricity.create') }}" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i>Record payment for resident</a>
+</div>
 <div class="row g-4 mb-4">
     <div class="col-lg-5">
         <div class="card card-portal p-4">
@@ -63,7 +66,7 @@
                             </form></div>
                         </div>
                     @endif
-                    @if($p->receipt_path)<a href="{{ asset('storage/'.$p->receipt_path) }}" target="_blank" class="btn btn-sm btn-link">Receipt</a>@endif
+                    @if($p->receiptUrl())<a href="{{ $p->receiptUrl() }}" target="_blank" rel="noopener" class="btn btn-sm btn-link">Receipt</a>@endif
                     <form class="d-inline" method="POST" action="{{ route('admin.electricity.destroy', $p) }}" onsubmit="return confirm('Permanently delete this electricity payment for {{ $p->user->name }}?');">
                         @csrf
                         @method('DELETE')

@@ -10,7 +10,7 @@ class ResidentDirectoryController extends Controller
     public function index()
     {
         $residents = User::query()
-            ->with('room')
+            ->with(['room', 'avatar'])
             ->where(function ($q) {
                 $q->where('role', 'admin')
                     ->orWhere(fn ($q2) => $q2->where('role', 'resident')->where('approval_status', 'approved'));

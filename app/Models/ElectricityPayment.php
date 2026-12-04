@@ -9,7 +9,8 @@ class ElectricityPayment extends Model
 {
     protected $fillable = [
         'user_id', 'room_id', 'amount', 'payment_date', 'payment_method',
-        'transaction_reference', 'meter_token', 'receipt_path', 'status', 'admin_notes',
+        'transaction_reference', 'meter_token', 'receipt_path', 'receipt_mime_type', 'receipt_data',
+        'status', 'admin_notes',
         'verified_by', 'verified_at',
     ];
 
@@ -35,5 +36,14 @@ class ElectricityPayment extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function receiptUrl(): ?string
+    {
+        if ($this->receipt_data || $this->receipt_path) {
+            return route('electricity.receipt', $this);
+        }
+
+        return null;
     }
 }

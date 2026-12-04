@@ -14,14 +14,23 @@
     <div class="col-lg-8">
         <div class="card card-portal p-4 mb-4">
             <h3 class="h6 fw-bold mb-3">Edit information</h3>
-            <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data" class="mb-4 pb-4 border-bottom">
-                @csrf
+            <div class="mb-4 pb-4 border-bottom">
                 <label class="form-label">Profile picture</label>
-                <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*" required>
-                @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
-                <p class="form-text mb-2">Any photo up to 20 MB — saved like before, resized when possible.</p>
-                <button type="submit" class="btn btn-outline-primary btn-sm">Upload photo</button>
-            </form>
+                @if($user->canUploadProfilePhoto())
+                    <form method="POST" action="{{ route('profile.photo') }}" enctype="multipart/form-data">
+                        @csrf
+                        <input type="file" name="profile_picture" class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*" required>
+                        @error('profile_picture')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                        <p class="form-text mb-2">
+                            {{ $user->remainingProfilePhotoUploads() }} of {{ \App\Models\User::PROFILE_PHOTO_UPLOAD_LIMIT }} uploads remaining.
+                            Photos are saved in the database and shown across the portal after each deploy.
+                        </p>
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Upload photo</button>
+                    </form>
+                @else
+                    <p class="text-muted small mb-0">You have used all {{ \App\Models\User::PROFILE_PHOTO_UPLOAD_LIMIT }} profile photo uploads. Contact the administrator if you need a change.</p>
+                @endif
+            </div>
             <form method="POST" action="{{ route('profile.update') }}">
                 @csrf
                 <div class="row g-3">

@@ -19,13 +19,15 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 #[Fillable([
-    'name', 'email', 'password', 'phone', 'room_id', 'profile_picture',
+    'name', 'email', 'password', 'phone', 'room_id', 'profile_picture', 'profile_photo_uploads',
     'role', 'approval_status', 'status_note', 'toilet_duty', 'approved_at', 'approved_by',
     'must_reset_password',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    public const PROFILE_PHOTO_UPLOAD_LIMIT = 5;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -36,6 +38,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'approved_at' => 'datetime',
             'must_reset_password' => 'boolean',
+            'profile_photo_uploads' => 'integer',
         ];
     }
 
@@ -84,6 +87,24 @@ class User extends Authenticatable
         return $this->isAdmin() || $this->approval_status === 'approved';
     }
 
+    public function canUploadProfilePhoto(): bool
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        return $this->profile_photo_uploads < self::PROFILE_PHOTO_UPLOAD_LIMIT;
+    }
+
+    public function remainingProfilePhotoUploads(): int
+    {
+        if ($this->isAdmin()) {
+            return self::PROFILE_PHOTO_UPLOAD_LIMIT;
+        }
+
+        return max(0, self::PROFILE_PHOTO_UPLOAD_LIMIT - $this->profile_photo_uploads);
+    }
+
     public function avatarUrl(): string
     {
         $avatar = $this->relationLoaded('avatar') ? $this->avatar : $this->avatar()->first();
@@ -104,11 +125,20 @@ class User extends Authenticatable
 
     public function syncAvatarFromUpload(UploadedFile $file): void
     {
+        if (! $this->canUploadProfilePhoto()) {
+            throw new \InvalidArgumentException(
+                'You have used all '.self::PROFILE_PHOTO_UPLOAD_LIMIT.' profile photo uploads. Contact the admin if you need help.'
+            );
+        }
+
         if (! $file->isValid()) {
             throw new \InvalidArgumentException(AcceptableProfilePicture::uploadErrorMessage($file));
         }
 
         $processed = app(ProfilePhotoProcessor::class)->process($file);
+
+        $this->persistAvatarInDatabase($processed['mime'], $processed['bytes']);
+        $this->unsetRelation('avatar');
 
         if ($this->profile_picture) {
             try {
@@ -119,15 +149,12 @@ class User extends Authenticatable
         }
 
         $path = sprintf('avatars/user-%d-%d.jpg', $this->id, now()->getTimestamp());
-        $storedOnDisk = Storage::disk('public')->put($path, $processed['bytes']);
-        if ($storedOnDisk === false) {
-            throw new \InvalidArgumentException('Could not save your photo on the server. Try again.');
-        }
+        Storage::disk('public')->put($path, $processed['bytes']);
 
-        $this->persistAvatarInDatabase($processed['mime'], $processed['bytes']);
-        $this->unsetRelation('avatar');
-
-        $this->forceFill(['profile_picture' => $path])->save();
+        $this->forceFill([
+            'profile_picture' => $path,
+            'profile_photo_uploads' => $this->profile_photo_uploads + 1,
+        ])->save();
     }
 
     /**
@@ -136,7 +163,7 @@ class User extends Authenticatable
     private function persistAvatarInDatabase(string $mime, string $bytes): void
     {
         if (! Schema::hasTable('user_avatars')) {
-            return;
+            throw new \RuntimeException('Profile photo storage is not ready. Contact the administrator.');
         }
 
         try {
@@ -152,6 +179,8 @@ class User extends Authenticatable
             );
         } catch (\Throwable $e) {
             report($e);
+
+            throw new \RuntimeException('Could not save your profile photo. Try again.');
         }
     }
 

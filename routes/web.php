@@ -16,6 +16,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\CleaningController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ElectricityController;
+use App\Http\Controllers\ElectricityReceiptController;
 use App\Http\Controllers\InternetController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
@@ -59,6 +60,7 @@ Route::middleware(['auth', 'approved', 'password.changed'])->group(function () {
     Route::get('/electricity', [ElectricityController::class, 'index'])->name('electricity.index');
     Route::get('/electricity/submit', [ElectricityController::class, 'create'])->name('electricity.create');
     Route::post('/electricity', [ElectricityController::class, 'store'])->name('electricity.store');
+    Route::get('/electricity/{payment}/receipt', [ElectricityReceiptController::class, 'show'])->name('electricity.receipt');
 
     Route::get('/internet', [InternetController::class, 'index'])->name('internet.index');
     Route::get('/internet/submit', [InternetController::class, 'create'])->name('internet.create');
@@ -106,6 +108,8 @@ Route::middleware(['auth', 'approved', 'password.changed', 'admin'])->prefix('ad
     Route::delete('/registrations/{user}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
 
     Route::get('/electricity', [ElectricityAdminController::class, 'index'])->name('electricity');
+    Route::get('/electricity/create', [ElectricityAdminController::class, 'create'])->name('electricity.create');
+    Route::post('/electricity', [ElectricityAdminController::class, 'store'])->name('electricity.store');
     Route::post('/electricity/{payment}/verify', [ElectricityAdminController::class, 'verify'])->name('electricity.verify');
     Route::post('/electricity/{payment}/reject', [ElectricityAdminController::class, 'reject'])->name('electricity.reject');
     Route::delete('/electricity/{payment}', [ElectricityAdminController::class, 'destroy'])->name('electricity.destroy');

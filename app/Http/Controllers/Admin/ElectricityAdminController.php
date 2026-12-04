@@ -6,19 +6,81 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\ElectricityPayment;
 use App\Models\ElectricitySetting;
+use App\Models\User;
+use App\Services\ElectricityPaymentRecorder;
 use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ElectricityAdminController extends Controller
 {
     public function index()
     {
-        $payments = ElectricityPayment::with(['user', 'room'])->latest()->paginate(20);
+        $payments = ElectricityPayment::with(['user.avatar', 'room'])->latest()->paginate(20);
         $settings = ElectricitySetting::current();
 
         return view('admin.electricity', compact('payments', 'settings'));
+    }
+
+    public function create()
+    {
+        $residents = User::query()
+            ->with('room')
+            ->where('role', 'resident')
+            ->whereIn('approval_status', ['approved', 'pending'])
+            ->orderBy('name')
+            ->get();
+
+        return view('admin.electricity-create', compact('residents'));
+    }
+
+    public function store(Request $request, ElectricityPaymentRecorder $recorder, PortalNotifier $notifier)
+    {
+        $validated = $request->validate([
+            'user_id' => ['required', Rule::exists('users', 'id')->where('role', 'resident')],
+            'amount' => ['required', 'numeric', 'min:1'],
+            'payment_date' => ['required', 'date'],
+            'payment_method' => ['required', 'in:Mobile Money,Bank,Cash,Other'],
+            'meter_token' => ['required', 'string', 'max:120'],
+            'receipt' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:6144'],
+            'mark_verified' => ['nullable', 'boolean'],
+        ]);
+
+        $resident = User::findOrFail($validated['user_id']);
+        $verify = $request->boolean('mark_verified');
+
+        $payment = $recorder->record(
+            array_merge($validated, [
+                'verified_by' => $verify ? Auth::id() : null,
+            ]),
+            $request->file('receipt'),
+            $resident,
+            $verify
+        );
+
+        ActivityLog::record(
+            'electricity_submitted',
+            "Admin recorded electricity for {$resident->name} · TZS ".number_format($payment->amount)
+        );
+
+        if (! $verify) {
+            $notifier->notifyUser(
+                $resident,
+                'Electricity payment recorded',
+                'An administrator recorded an electricity payment for you. It is pending verification.',
+                route('electricity.index')
+            );
+        } else {
+            $notifier->notifyUser(
+                $resident,
+                'Electricity payment verified',
+                'An administrator recorded and verified your electricity payment.',
+                route('electricity.index')
+            );
+        }
+
+        return redirect()->route('admin.electricity')->with('success', 'Electricity payment recorded for '.$resident->name.'.');
     }
 
     public function verify(ElectricityPayment $payment, PortalNotifier $notifier)
@@ -83,10 +145,6 @@ class ElectricityAdminController extends Controller
     public function destroy(ElectricityPayment $payment)
     {
         $payment->loadMissing('user');
-
-        if ($payment->receipt_path) {
-            Storage::disk('public')->delete($payment->receipt_path);
-        }
 
         $label = "{$payment->user->name} · TZS ".number_format($payment->amount);
         $payment->delete();

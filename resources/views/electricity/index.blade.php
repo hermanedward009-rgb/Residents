@@ -49,7 +49,7 @@
                     <td>{{ number_format($p->amount) }}</td>
                     <td>{{ $p->payment_date->format('Y-m-d') }}</td>
                     <td class="font-monospace small">{{ $p->meter_token ?? '—' }}</td>
-                    <td>@if($p->receipt_path)<a href="{{ asset('storage/'.$p->receipt_path) }}" target="_blank" class="btn btn-sm btn-outline-secondary">View</a>@else—@endif</td>
+                    <td>@if($url = $p->receiptUrl())<a href="{{ $url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">View</a>@else—@endif</td>
                     <td><span class="badge rounded-pill status-{{ $p->status === 'verified' ? 'verified' : ($p->status === 'rejected' ? 'rejected' : 'pending') }}">{{ $p->status === 'verified' ? 'Paid' : ucfirst($p->status) }}</span></td>
                 </tr>
             @empty
