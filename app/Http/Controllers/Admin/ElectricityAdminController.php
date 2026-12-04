@@ -126,6 +126,7 @@ class ElectricityAdminController extends Controller
     public function updateSettings(Request $request)
     {
         $validated = $request->validate([
+            'round_number' => ['required', 'integer', 'min:1', 'max:9999'],
             'contribution_amount' => ['nullable', 'numeric', 'min:0'],
             'period_start' => ['nullable', 'date'],
             'period_end' => ['nullable', 'date', 'after_or_equal:period_start'],

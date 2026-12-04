@@ -135,6 +135,11 @@ Route::middleware(['auth', 'approved', 'password.changed', 'admin'])->prefix('ad
     Route::delete('/announcements/{announcement}', [AnnouncementAdminController::class, 'destroy'])->name('announcements.destroy');
 
     Route::get('/reports', [ReportController::class, 'index'])->name('reports');
+    Route::get('/reports/electricity/preview', [ReportController::class, 'electricityRoundPreview'])->name('reports.electricity.preview');
+    Route::get('/reports/electricity/document', [ReportController::class, 'electricityRoundDocument'])->name('reports.electricity.document');
+    Route::get('/reports/electricity/download', [ReportController::class, 'electricityRoundDownload'])->name('reports.electricity.download');
+    Route::post('/reports/electricity/archive', [ReportController::class, 'electricityRoundArchive'])->name('reports.electricity.archive');
+    Route::get('/reports/archive/{archive}/download', [ReportController::class, 'electricityRoundArchivedDownload'])->name('reports.archive.download');
     Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.pdf');
     Route::get('/reports/export/excel', [ReportController::class, 'exportExcel'])->name('reports.excel');
 });

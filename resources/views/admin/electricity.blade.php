@@ -10,6 +10,7 @@
             <h3 class="h6 fw-bold">Contribution settings</h3>
             <form method="POST" action="{{ route('admin.electricity.settings') }}">
                 @csrf
+                <div class="mb-2"><label class="form-label small">Round number</label><input type="number" min="1" name="round_number" class="form-control" value="{{ old('round_number', $settings?->round_number ?? \App\Models\ElectricitySetting::nextRoundNumber()) }}" required><p class="small text-muted mb-0">Ascending rounds: 1, 2, 3… shown on the electricity report.</p></div>
                 <div class="mb-2"><label class="form-label small">Amount (TZS)</label><input type="number" step="1" name="contribution_amount" class="form-control" value="{{ $settings?->contribution_amount }}"></div>
                 <div class="mb-2"><label class="form-label small">Period start</label><input type="date" name="period_start" class="form-control" value="{{ $settings?->period_start?->format('Y-m-d') }}"></div>
                 <div class="mb-2"><label class="form-label small">Period end (deadline)</label><input type="date" name="period_end" class="form-control" value="{{ $settings?->period_end?->format('Y-m-d') }}"></div>

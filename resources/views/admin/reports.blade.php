@@ -1,6 +1,27 @@
 @extends('layouts.app')
 @section('page-title', 'Reports')
 @section('content')
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if($errors->any())
+    <div class="alert alert-danger">
+        @foreach($errors->all() as $error)
+            <div>{{ $error }}</div>
+        @endforeach
+    </div>
+@endif
+@if(!$settings)
+    <div class="alert alert-warning">
+        No electricity period is configured yet.
+        <a href="{{ route('admin.electricity') }}">Open Verify electricity</a> to set the round number, amount, and period dates before generating the round report.
+    </div>
+@elseif(!$settings->period_start || !$settings->period_end)
+    <div class="alert alert-warning">
+        The current round is missing period dates.
+        <a href="{{ route('admin.electricity') }}">Update contribution settings</a> so paid/unpaid residents are calculated correctly.
+    </div>
+@endif
 <div class="card card-portal mb-4">
     <div class="card-body">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
