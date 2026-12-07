@@ -45,21 +45,19 @@ class ReportController extends Controller
             ->take(12)
             ->values();
 
-        $outstanding = collect();
-        if ($settings && $settings->contribution_amount && $settings->period_end) {
-            $paidRoomIds = ElectricityPayment::query()
-                ->where('status', 'verified')
-                ->whereBetween('payment_date', [$settings->period_start, $settings->period_end])
-                ->pluck('room_id')
-                ->unique();
-
-            $outstanding = Room::query()
-                ->orderBy('number')
-                ->whereNotIn('id', $paidRoomIds)
-                ->get();
-        }
-
         $roundSnapshot = $this->roundReport->build($settings);
+
+        $paidRoomIds = collect($roundSnapshot['rows'])
+            ->reject(fn ($row) => $row->unpaid)
+            ->pluck('room_id');
+
+        $outstanding = Room::query()
+            ->orderBy('number')
+            ->when(
+                $paidRoomIds->isNotEmpty(),
+                fn ($query) => $query->whereNotIn('id', $paidRoomIds),
+            )
+            ->get();
         $archivedRounds = ElectricityRoundArchive::query()->orderByDesc('round_number')->get();
         $suggestedNextRound = ElectricitySetting::nextRoundNumber();
 

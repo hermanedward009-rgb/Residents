@@ -17,9 +17,9 @@
         <a href="{{ route('admin.electricity') }}">Open Verify electricity</a> to set the round number, amount, and period dates before generating the round report.
     </div>
 @elseif(!$settings->period_start || !$settings->period_end)
-    <div class="alert alert-warning">
-        The current round is missing period dates.
-        <a href="{{ route('admin.electricity') }}">Update contribution settings</a> so paid/unpaid rooms are calculated correctly for this period.
+    <div class="alert alert-info">
+        Period dates are optional. This round report uses <strong>verified</strong> electricity payments (latest per room), the same as Verify electricity.
+        <a href="{{ route('admin.electricity') }}">Set period dates</a> if you want them shown on the PDF.
     </div>
 @endif
 <div class="card card-portal mb-4">
@@ -36,7 +36,7 @@
         <div class="row g-3 mb-3">
             <div class="col-md-3"><div class="border rounded-3 p-3 bg-white"><small class="text-muted">Collected (verified)</small><div class="fw-bold">TZS {{ number_format($roundSnapshot['total_collected']) }}</div></div></div>
             <div class="col-md-3"><div class="border rounded-3 p-3 bg-white"><small class="text-muted">Unpaid rooms</small><div class="fw-bold {{ $roundSnapshot['unpaid_count'] ? 'text-danger' : 'text-success' }}">{{ $roundSnapshot['unpaid_count'] }}</div></div></div>
-            <div class="col-md-3"><div class="border rounded-3 p-3 bg-white"><small class="text-muted">Round status</small><div class="fw-bold {{ ($roundSnapshot['round_status'] ?? '') === 'Complete' ? 'text-success' : 'text-primary' }}">{{ $roundSnapshot['round_status'] ?? 'In progress' }}</div><small class="text-muted">Paid per room for this period</small></div></div>
+            <div class="col-md-3"><div class="border rounded-3 p-3 bg-white"><small class="text-muted">Round status</small><div class="fw-bold {{ ($roundSnapshot['round_status'] ?? '') === 'Complete' ? 'text-success' : 'text-primary' }}">{{ $roundSnapshot['round_status'] ?? 'In progress' }}</div><small class="text-muted">From verified payments per room</small></div></div>
             <div class="col-md-3"><div class="border rounded-3 p-3 bg-white"><small class="text-muted">Next suggested round #</small><div class="fw-bold">{{ $suggestedNextRound }}</div></div></div>
         </div>
         <div class="d-flex flex-wrap gap-2">

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ElectricityPayment;
+use App\Models\ElectricityRoundArchive;
 use App\Models\ElectricitySetting;
 use App\Models\Room;
 use Illuminate\Support\Collection;
@@ -32,17 +33,7 @@ class ElectricityRoundReportBuilder
             ->orderBy('number')
             ->get();
 
-        $paymentByRoomId = collect();
-        if ($settings?->period_start && $settings?->period_end) {
-            $paymentByRoomId = ElectricityPayment::query()
-                ->with('user')
-                ->where('status', 'verified')
-                ->whereBetween('payment_date', [$settings->period_start, $settings->period_end])
-                ->orderByDesc('payment_date')
-                ->get()
-                ->unique('room_id')
-                ->keyBy('room_id');
-        }
+        $paymentByRoomId = $this->verifiedPaymentsByRoomForRound($roundNumber);
 
         $rows = $rooms->map(function (Room $room) use ($paymentByRoomId) {
             /** @var ElectricityPayment|null $payment */
@@ -50,6 +41,7 @@ class ElectricityRoundReportBuilder
             $paid = $payment !== null;
 
             return (object) [
+                'room_id' => $room->id,
                 'submitted_by' => $paid ? ($payment->user?->name ?? '—') : '—',
                 'room' => $room->label,
                 'amount' => $paid ? (float) $payment->amount : null,
@@ -93,5 +85,39 @@ class ElectricityRoundReportBuilder
         }
 
         return '';
+    }
+
+    /**
+     * Latest verified payment per room for the active round (same data source as Verify electricity).
+     *
+     * @return Collection<int|string, ElectricityPayment>
+     */
+    protected function verifiedPaymentsByRoomForRound(int $roundNumber): Collection
+    {
+        $query = ElectricityPayment::query()
+            ->with('user')
+            ->where('status', 'verified');
+
+        $lastArchive = ElectricityRoundArchive::query()
+            ->orderByDesc('round_number')
+            ->first();
+
+        if ($lastArchive !== null && $roundNumber > (int) $lastArchive->round_number) {
+            $cutoff = $lastArchive->finalized_at;
+            $query->where(function ($inner) use ($cutoff) {
+                $inner->where('verified_at', '>=', $cutoff)
+                    ->orWhere(function ($fallback) use ($cutoff) {
+                        $fallback->whereNull('verified_at')
+                            ->where('payment_date', '>=', $cutoff->toDateString());
+                    });
+            });
+        }
+
+        return $query
+            ->orderByDesc('payment_date')
+            ->orderByDesc('id')
+            ->get()
+            ->unique('room_id')
+            ->keyBy('room_id');
     }
 }
