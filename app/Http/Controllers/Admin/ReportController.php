@@ -47,13 +47,15 @@ class ReportController extends Controller
 
         $outstanding = collect();
         if ($settings && $settings->contribution_amount && $settings->period_end) {
-            $outstanding = User::with('room')
-                ->where('role', 'resident')
-                ->where('approval_status', 'approved')
-                ->whereDoesntHave('electricityPayments', function ($q) use ($settings) {
-                    $q->where('status', 'verified')
-                        ->whereBetween('payment_date', [$settings->period_start, $settings->period_end]);
-                })
+            $paidRoomIds = ElectricityPayment::query()
+                ->where('status', 'verified')
+                ->whereBetween('payment_date', [$settings->period_start, $settings->period_end])
+                ->pluck('room_id')
+                ->unique();
+
+            $outstanding = Room::query()
+                ->orderBy('number')
+                ->whereNotIn('id', $paidRoomIds)
                 ->get();
         }
 
@@ -83,7 +85,9 @@ class ReportController extends Controller
 
         return view('admin.exports.electricity-round-preview', [
             ...$this->documentViewData(),
+            'all_rooms_paid' => $built['all_rooms_paid'],
             'all_residents_paid' => $built['all_residents_paid'],
+            'round_status' => $built['round_status'],
             'round_active' => $built['round_active'],
         ]);
     }
@@ -111,7 +115,7 @@ class ReportController extends Controller
         }
 
         if (! $data['all_residents_paid']) {
-            return back()->withErrors(['round' => 'All residents must be marked Paid before this round can be stored. Download the report to track outstanding rooms.']);
+            return back()->withErrors(['round' => 'All rooms must have a verified payment for this period before the round can be stored. Download the report to see outstanding rooms.']);
         }
 
         $roundNumber = $data['round_number'];

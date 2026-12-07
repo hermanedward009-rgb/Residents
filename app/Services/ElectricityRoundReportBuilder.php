@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\ElectricityPayment;
 use App\Models\ElectricitySetting;
-use App\Models\User;
+use App\Models\Room;
 use Illuminate\Support\Collection;
 
 class ElectricityRoundReportBuilder
@@ -15,8 +15,10 @@ class ElectricityRoundReportBuilder
      *     round_number: int,
      *     rows: Collection<int, object>,
      *     total_collected: float,
+     *     all_rooms_paid: bool,
      *     all_residents_paid: bool,
      *     unpaid_count: int,
+     *     round_status: string,
      *     round_active: bool
      * }
      */
@@ -26,32 +28,30 @@ class ElectricityRoundReportBuilder
 
         $roundNumber = (int) ($settings?->round_number ?? 1);
 
-        $residents = User::query()
-            ->with('room')
-            ->join('rooms', 'users.room_id', '=', 'rooms.id')
-            ->where('users.role', 'resident')
-            ->where('users.approval_status', 'approved')
-            ->whereNotNull('users.room_id')
-            ->orderBy('rooms.number')
-            ->select('users.*')
+        $rooms = Room::query()
+            ->orderBy('number')
             ->get();
 
-        $rows = $residents->map(function (User $resident) use ($settings) {
-            $payment = null;
-            if ($settings?->period_start && $settings?->period_end) {
-                $payment = ElectricityPayment::query()
-                    ->where('user_id', $resident->id)
-                    ->where('status', 'verified')
-                    ->whereBetween('payment_date', [$settings->period_start, $settings->period_end])
-                    ->latest('payment_date')
-                    ->first();
-            }
+        $paymentByRoomId = collect();
+        if ($settings?->period_start && $settings?->period_end) {
+            $paymentByRoomId = ElectricityPayment::query()
+                ->with('user')
+                ->where('status', 'verified')
+                ->whereBetween('payment_date', [$settings->period_start, $settings->period_end])
+                ->orderByDesc('payment_date')
+                ->get()
+                ->unique('room_id')
+                ->keyBy('room_id');
+        }
 
+        $rows = $rooms->map(function (Room $room) use ($paymentByRoomId) {
+            /** @var ElectricityPayment|null $payment */
+            $payment = $paymentByRoomId->get($room->id);
             $paid = $payment !== null;
 
             return (object) [
-                'resident' => $resident->name,
-                'room' => $resident->room?->label ?? '—',
+                'submitted_by' => $paid ? ($payment->user?->name ?? '—') : '—',
+                'room' => $room->label,
                 'amount' => $paid ? (float) $payment->amount : null,
                 'date' => $paid ? $payment->payment_date : null,
                 'method' => $paid ? $payment->payment_method : '—',
@@ -62,18 +62,19 @@ class ElectricityRoundReportBuilder
 
         $totalCollected = $rows->sum(fn ($r) => $r->amount ?? 0);
         $unpaidCount = $rows->where('unpaid', true)->count();
-        $allPaid = $unpaidCount === 0 && $rows->isNotEmpty();
-
-        $roundActive = $settings && ($settings->period_end === null || $settings->period_end->endOfDay()->isFuture());
+        $allRoomsPaid = $unpaidCount === 0 && $rows->isNotEmpty();
+        $roundStatus = $allRoomsPaid ? 'Complete' : 'In progress';
 
         return [
             'settings' => $settings,
             'round_number' => $roundNumber,
             'rows' => $rows,
             'total_collected' => $totalCollected,
-            'all_residents_paid' => $allPaid,
+            'all_rooms_paid' => $allRoomsPaid,
+            'all_residents_paid' => $allRoomsPaid,
             'unpaid_count' => $unpaidCount,
-            'round_active' => $roundActive,
+            'round_status' => $roundStatus,
+            'round_active' => ! $allRoomsPaid,
         ];
     }
 

@@ -40,14 +40,22 @@
             z-index: 0;
         }
         .content { position: relative; z-index: 1; }
-        .logo { width: 78px; height: auto; display: block; margin-bottom: 8px; }
-        .portal-name {
-            font-size: 11px;
-            font-weight: 600;
-            color: #222;
-            margin: 0 0 12px 0;
-            letter-spacing: 0.02em;
+        .brand-row {
+            margin-bottom: 16px;
+            border-collapse: collapse;
         }
+        .brand-row td { vertical-align: middle; padding: 0; }
+        .portal-name {
+            font-size: 26px;
+            font-weight: bold;
+            color: #111;
+            margin: 0;
+            padding: 0 14px 0 0;
+            letter-spacing: 0.01em;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+        .logo { width: 82px; height: auto; display: block; margin: 0; }
         .doc-title {
             font-size: 28px;
             font-weight: bold;
@@ -126,10 +134,14 @@
     <div class="accent-top"></div>
     <div class="accent-bottom"></div>
     <div class="content">
-        @if($logo_data_uri)
-            <img src="{{ $logo_data_uri }}" alt="Block L" class="logo">
-        @endif
-        <p class="portal-name">Block L resident portal</p>
+        <table class="brand-row">
+            <tr>
+                <td><p class="portal-name">Block L resident portal</p></td>
+                @if($logo_data_uri)
+                    <td><img src="{{ $logo_data_uri }}" alt="Block L" class="logo"></td>
+                @endif
+            </tr>
+        </table>
         <h1 class="doc-title">Electricity Payments</h1>
 
         <table class="meta-row">
@@ -140,7 +152,7 @@
                         <div style="margin-top:8px;font-size:9px;color:#6b7280;">
                             Period: {{ $settings->period_start->format('j M Y') }} — {{ $settings->period_end->format('j M Y') }}
                             @if($settings->contribution_amount)
-                                · Expected TZS {{ number_format($settings->contribution_amount, 0) }} per resident
+                                · Expected TZS {{ number_format($settings->contribution_amount, 0) }} per room
                             @endif
                         </div>
                     @endif
@@ -154,18 +166,17 @@
         <table class="report">
             <thead>
                 <tr>
-                    <th>Resident</th>
                     <th>Room</th>
                     <th>Amount</th>
                     <th>Date</th>
                     <th>Method</th>
                     <th>Status</th>
+                    <th>Submitted by</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($rows as $row)
                     <tr class="{{ $row->unpaid ? 'row-unpaid' : '' }}">
-                        <td>{{ $row->resident }}</td>
                         <td class="{{ $row->unpaid ? 'room-cell' : '' }}">
                             @if($row->unpaid)
                                 <span class="unpaid-mark">✕</span>
@@ -176,9 +187,10 @@
                         <td>{{ $row->date ? $row->date->format('Y-m-d') : '—' }}</td>
                         <td>{{ $row->method }}</td>
                         <td>{{ $row->status }}</td>
+                        <td>{{ $row->submitted_by ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" style="text-align:center;padding:16px;color:#6b7280;">No approved residents with rooms assigned.</td></tr>
+                    <tr><td colspan="6" style="text-align:center;padding:16px;color:#6b7280;">No rooms configured.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -196,7 +208,7 @@
                     <div class="total-label">Total amount</div>
                     <div class="total-value">TZS {{ number_format($total_collected, 0) }}</div>
                     @if($unpaid_count > 0)
-                        <div class="period-note">{{ $unpaid_count }} resident(s) unpaid — rooms marked in red</div>
+                        <div class="period-note">{{ $unpaid_count }} room(s) unpaid — marked in red</div>
                     @endif
                 </td>
             </tr>
