@@ -184,15 +184,13 @@
             text-align: right;
         }
         .thank-you {
-            position: absolute;
-            bottom: 18px;
-            left: 0;
-            right: 0;
-            z-index: 2;
             text-align: center;
             font-size: 11px;
             font-weight: bold;
-            margin: 0;
+            margin: 12px 0 0 0;
+            padding: 0;
+            position: relative;
+            z-index: 1;
         }
     </style>
 </head>
@@ -288,9 +286,9 @@
                 </td>
             </tr>
         </table>
-    </div>
 
-    <p class="thank-you">Thankyu for being a member of Block L</p>
+        <p class="thank-you">Thankyu for being a member of Block L</p>
+    </div>
 </div>
 </body>
 </html>
