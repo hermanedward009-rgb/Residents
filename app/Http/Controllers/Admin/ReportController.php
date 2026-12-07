@@ -97,11 +97,9 @@ class ReportController extends Controller
 
     public function electricityRoundDownload(): Response
     {
-        $pdf = Pdf::loadView('admin.exports.electricity-round-document', $this->documentViewData());
-
         $round = $this->roundReport->build()['round_number'];
 
-        return $pdf->download('block-l-electricity-round-'.$round.'.pdf');
+        return $this->electricityRoundPdf()->download('block-l-electricity-round-'.$round.'.pdf');
     }
 
     public function electricityRoundArchive(Request $request): RedirectResponse
@@ -122,8 +120,7 @@ class ReportController extends Controller
             return back()->withErrors(['round' => "Round {$roundNumber} is already archived."]);
         }
 
-        $pdf = Pdf::loadView('admin.exports.electricity-round-document', $this->documentViewData());
-        $pdfBinary = $pdf->output();
+        $pdfBinary = $this->electricityRoundPdf()->output();
 
         ElectricityRoundArchive::query()->create([
             'round_number' => $roundNumber,
@@ -172,6 +169,12 @@ class ReportController extends Controller
     public function exportExcel(Request $request)
     {
         return Excel::download(new ElectricityReportExport, 'block-l-electricity-report.xlsx');
+    }
+
+    protected function electricityRoundPdf(): \Barryvdh\DomPDF\PDF
+    {
+        return Pdf::loadView('admin.exports.electricity-round-document', $this->documentViewData())
+            ->setPaper('a4', 'portrait');
     }
 
     protected function documentViewData(): array

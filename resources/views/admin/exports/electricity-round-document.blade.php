@@ -4,92 +4,128 @@
     <meta charset="utf-8">
     <title>Block L — Electricity Round {{ $round_number }}</title>
     <style>
-        @page { margin: 0; }
+        @page {
+            margin: 0;
+            size: A4 portrait;
+        }
         * { box-sizing: border-box; }
-        body {
+        html, body {
             font-family: DejaVu Sans, sans-serif;
-            font-size: 11px;
+            font-size: 10px;
             color: #111;
             margin: 0;
             padding: 0;
         }
         .sheet {
             position: relative;
-            min-height: 100%;
-            padding: 28px 36px 80px 36px;
+            width: 210mm;
+            height: 297mm;
+            max-height: 297mm;
+            overflow: hidden;
             background: #fff;
+            page-break-after: avoid;
+            page-break-inside: avoid;
         }
         .accent-top {
             position: absolute;
             top: 0;
             left: 0;
-            width: 52%;
-            height: 118px;
+            width: 54%;
+            height: 86px;
             background: #F9A03F;
-            clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
             z-index: 0;
         }
         .accent-bottom {
             position: absolute;
             bottom: 0;
             right: 0;
-            width: 45%;
-            height: 88px;
+            width: 42%;
+            height: 62px;
             background: #F9A03F;
-            clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
             z-index: 0;
         }
-        .content { position: relative; z-index: 1; }
-        .brand-row {
-            margin-bottom: 16px;
+        .header-zone {
+            position: relative;
+            z-index: 2;
+            height: 86px;
+            padding: 18px 32px 0 32px;
+        }
+        .brand-table {
+            width: auto;
             border-collapse: collapse;
         }
-        .brand-row td { vertical-align: middle; padding: 0; }
+        .brand-table td {
+            vertical-align: middle;
+            padding: 0;
+        }
+        .logo-cell {
+            width: 58px;
+            padding-right: 10px;
+        }
+        .logo {
+            width: 56px;
+            height: auto;
+            display: block;
+            background: #fff;
+            padding: 3px;
+            border-radius: 2px;
+        }
         .portal-name {
-            font-size: 26px;
+            font-size: 16px;
             font-weight: bold;
-            color: #111;
+            color: #ffffff;
             margin: 0;
-            padding: 0 14px 0 0;
-            letter-spacing: 0.01em;
-            line-height: 1.15;
-            white-space: nowrap;
+            line-height: 1.2;
+            letter-spacing: 0.02em;
         }
-        .logo { width: 82px; height: auto; display: block; margin: 0; }
+        .body-zone {
+            position: relative;
+            z-index: 1;
+            padding: 6px 32px 0 32px;
+        }
         .doc-title {
-            font-size: 28px;
+            font-size: 24px;
             font-weight: bold;
-            margin: 0 0 20px 0;
-            letter-spacing: 0.01em;
+            margin: 0 0 10px 0;
             color: #111;
         }
-        .meta-row { width: 100%; margin-bottom: 22px; }
+        .meta-row {
+            width: 100%;
+            margin-bottom: 10px;
+            border-collapse: collapse;
+        }
         .meta-row td { vertical-align: top; width: 50%; }
-        .meta-left { font-size: 11px; line-height: 1.5; }
+        .meta-left { font-size: 10px; line-height: 1.45; }
         .meta-right {
             text-align: right;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
             color: #F9A03F;
         }
-        .approved { font-weight: bold; margin-top: 4px; }
+        .approved { font-weight: bold; }
+        .period-hint {
+            margin-top: 4px;
+            font-size: 8px;
+            color: #6b7280;
+        }
         table.report {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 20px;
+            margin-bottom: 8px;
         }
         table.report thead th {
-            background: #1D3557;
+            background-color: #1D3557;
             color: #fff;
-            padding: 10px 8px;
+            padding: 6px 5px;
             text-align: left;
-            font-size: 10px;
+            font-size: 9px;
             font-weight: bold;
         }
         table.report tbody td {
             border: 1px solid #d1d5db;
-            padding: 8px;
-            font-size: 11px;
+            padding: 4px 5px;
+            font-size: 9px;
+            line-height: 1.25;
         }
         table.report tbody tr:nth-child(even) td {
             background: #f9fafb;
@@ -104,44 +140,83 @@
             font-weight: bold;
         }
         .unpaid-mark {
-            display: inline-block;
             color: #dc2626;
             font-weight: bold;
-            margin-right: 4px;
-            font-size: 12px;
+            margin-right: 3px;
         }
-        .footer-grid { width: 100%; margin-top: 8px; }
-        .footer-grid td { vertical-align: top; width: 50%; padding-top: 12px; }
-        .terms-title { font-weight: bold; font-size: 11px; margin-bottom: 6px; }
-        .terms-body { font-size: 9px; color: #4b5563; line-height: 1.55; max-width: 92%; }
+        .footer-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+        .footer-grid td {
+            vertical-align: top;
+            width: 50%;
+            padding-top: 4px;
+        }
+        .terms-title {
+            font-weight: bold;
+            font-size: 10px;
+            margin-bottom: 4px;
+        }
+        .terms-body {
+            font-size: 8px;
+            color: #4b5563;
+            line-height: 1.45;
+            padding-right: 12px;
+        }
         .total-box { text-align: right; }
-        .total-label { font-size: 14px; font-weight: bold; color: #F9A03F; }
-        .total-value { font-size: 18px; font-weight: bold; margin-top: 4px; color: #111; }
-        .thank-you {
-            position: relative;
-            z-index: 1;
-            text-align: center;
+        .total-label {
             font-size: 12px;
             font-weight: bold;
-            margin-top: 36px;
-            padding-bottom: 12px;
+            color: #F9A03F;
         }
-        .period-note { font-size: 9px; color: #6b7280; margin-top: 6px; text-align: right; }
+        .total-value {
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 2px;
+            color: #111;
+        }
+        .period-note {
+            font-size: 8px;
+            color: #6b7280;
+            margin-top: 4px;
+            text-align: right;
+        }
+        .thank-you {
+            position: absolute;
+            bottom: 18px;
+            left: 0;
+            right: 0;
+            z-index: 2;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            margin: 0;
+        }
     </style>
 </head>
 <body>
 <div class="sheet">
     <div class="accent-top"></div>
     <div class="accent-bottom"></div>
-    <div class="content">
-        <table class="brand-row">
+
+    <div class="header-zone">
+        <table class="brand-table">
             <tr>
-                <td><p class="portal-name">Block L resident portal</p></td>
                 @if($logo_data_uri)
-                    <td><img src="{{ $logo_data_uri }}" alt="Block L" class="logo"></td>
+                    <td class="logo-cell">
+                        <img src="{{ $logo_data_uri }}" alt="Block L" class="logo">
+                    </td>
                 @endif
+                <td>
+                    <p class="portal-name">Block L resident portal</p>
+                </td>
             </tr>
         </table>
+    </div>
+
+    <div class="body-zone">
         <h1 class="doc-title">Electricity Payments</h1>
 
         <table class="meta-row">
@@ -149,7 +224,7 @@
                 <td class="meta-left">
                     <div class="approved">Approved by the Admin</div>
                     @if($settings?->period_start && $settings?->period_end)
-                        <div style="margin-top:8px;font-size:9px;color:#6b7280;">
+                        <div class="period-hint">
                             Period: {{ $settings->period_start->format('j M Y') }} — {{ $settings->period_end->format('j M Y') }}
                             @if($settings->contribution_amount)
                                 · Expected TZS {{ number_format($settings->contribution_amount, 0) }} per room
@@ -177,20 +252,20 @@
             <tbody>
                 @forelse($rows as $row)
                     <tr class="{{ $row->unpaid ? 'row-unpaid' : '' }}">
-                        <td class="{{ $row->unpaid ? 'room-cell' : '' }}">
+                        <td class="{{ $row->unpaid ? 'room-cell' : '' }}" style="width:14%;">
                             @if($row->unpaid)
                                 <span class="unpaid-mark">✕</span>
                             @endif
                             {{ $row->room }}
                         </td>
-                        <td>{{ $row->amount !== null ? number_format($row->amount, 0) : '—' }}</td>
-                        <td>{{ $row->date ? $row->date->format('Y-m-d') : '—' }}</td>
-                        <td>{{ $row->method }}</td>
-                        <td>{{ $row->status }}</td>
+                        <td style="width:12%;">{{ $row->amount !== null ? number_format($row->amount, 0) : '—' }}</td>
+                        <td style="width:14%;">{{ $row->date ? $row->date->format('Y-m-d') : '—' }}</td>
+                        <td style="width:14%;">{{ $row->method }}</td>
+                        <td style="width:12%;">{{ $row->status }}</td>
                         <td>{{ $row->submitted_by ?? '—' }}</td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" style="text-align:center;padding:16px;color:#6b7280;">No rooms configured.</td></tr>
+                    <tr><td colspan="6" style="text-align:center;padding:12px;color:#6b7280;">No rooms configured.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -213,9 +288,9 @@
                 </td>
             </tr>
         </table>
-
-        <p class="thank-you">Thankyu for being a member of Block L</p>
     </div>
+
+    <p class="thank-you">Thankyu for being a member of Block L</p>
 </div>
 </body>
 </html>
