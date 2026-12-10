@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\Response;
 
 class ElectricityRoundArchive extends Model
 {
@@ -35,5 +36,33 @@ class ElectricityRoundArchive extends Model
     public function finalizer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'finalized_by');
+    }
+
+    public function pdfDownloadFilename(): string
+    {
+        return 'block-l-electricity-round-'.$this->round_number.'.pdf';
+    }
+
+    public function pdfBinary(): ?string
+    {
+        $binary = base64_decode((string) $this->pdf_data, true);
+
+        return $binary === false ? null : $binary;
+    }
+
+    public function toPdfDownloadResponse(bool $inline = false): Response
+    {
+        $binary = $this->pdfBinary();
+        if ($binary === null) {
+            abort(404);
+        }
+
+        $filename = $this->pdfDownloadFilename();
+        $disposition = ($inline ? 'inline' : 'attachment').'; filename="'.$filename.'"';
+
+        return response($binary, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => $disposition,
+        ]);
     }
 }

@@ -22,6 +22,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\ResidentDirectoryController;
+use App\Http\Controllers\ResidentReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/login');
@@ -73,6 +74,9 @@ Route::middleware(['auth', 'approved', 'password.changed'])->group(function () {
     Route::delete('/advice/{post}', [AdviceController::class, 'destroy'])->name('advice.destroy');
 
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/reports', [ResidentReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/rounds/{archive}/view', [ResidentReportController::class, 'viewRoundArchive'])->name('reports.round.view');
+    Route::get('/reports/rounds/{archive}/download', [ResidentReportController::class, 'downloadRoundArchive'])->name('reports.round.download');
     Route::get('/cleaning', [CleaningController::class, 'index'])->name('cleaning.index');
 
     Route::get('/residents', [ResidentDirectoryController::class, 'index'])->name('residents.index');

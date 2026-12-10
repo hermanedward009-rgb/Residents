@@ -148,17 +148,7 @@ class ReportController extends Controller
 
     public function electricityRoundArchivedDownload(ElectricityRoundArchive $archive): Response
     {
-        $binary = base64_decode((string) $archive->pdf_data, true);
-        if ($binary === false) {
-            abort(404);
-        }
-
-        $filename = 'block-l-electricity-round-'.$archive->round_number.'.pdf';
-
-        return response($binary, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
-        ]);
+        return $archive->toPdfDownloadResponse();
     }
 
     public function exportPdf(Request $request)

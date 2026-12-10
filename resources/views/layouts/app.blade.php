@@ -43,6 +43,7 @@
         <a class="nav-link {{ request()->routeIs('residents.*') || request()->routeIs('chat.*') ? 'active' : '' }}" href="{{ route('chat.index') }}"><i class="bi bi-chat-dots me-2"></i>Residents & chat</a>
         <a class="nav-link {{ request()->routeIs('advice.*') ? 'active' : '' }}" href="{{ route('advice.index') }}"><i class="bi bi-chat-heart me-2"></i>Advice</a>
         <a class="nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}" href="{{ route('announcements.index') }}"><i class="bi bi-megaphone me-2"></i>Announcements</a>
+        <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports</a>
         @if($user?->isAdmin())
             <div class="nav-section-label">Administration</div>
             <a class="nav-link" href="{{ route('admin.registrations') }}"><i class="bi bi-people me-2"></i>Residents</a>
