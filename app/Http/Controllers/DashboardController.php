@@ -7,6 +7,7 @@ use App\Models\AdvicePost;
 use App\Models\Announcement;
 use App\Models\CleaningSchedule;
 use App\Models\ElectricityPayment;
+use App\Models\ElectricityRoundArchive;
 use App\Models\ElectricitySetting;
 use App\Models\Room;
 use App\Models\User;
@@ -49,9 +50,14 @@ class DashboardController extends Controller
         $recentAnnouncements = Announcement::with('author')->latest()->take(5)->get();
         $recentPayments = ElectricityPayment::with(['user', 'room'])->latest()->take(5)->get();
 
+        $latestCompletedRound = ElectricityRoundArchive::query()
+            ->orderByDesc('round_number')
+            ->first();
+
         return view('dashboard.index', compact(
             'stats', 'recentActivities', 'latestAdvice',
-            'upcomingCleaning', 'recentAnnouncements', 'recentPayments', 'settings'
+            'upcomingCleaning', 'recentAnnouncements', 'recentPayments', 'settings',
+            'latestCompletedRound',
         ));
     }
 }

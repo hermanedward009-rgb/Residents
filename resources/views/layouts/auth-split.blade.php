@@ -7,10 +7,18 @@
     <title>@yield('title') — BLOCK L</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=17" rel="stylesheet">
+    <link href="/css/portal.css?v=18" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
 </head>
-<body class="auth-split-body">
+@php $decemberSeason = now()->month === 12; @endphp
+<body class="auth-split-body{{ $decemberSeason ? ' portal-december' : '' }}">
+@if($decemberSeason)
+    <div class="portal-snowflakes portal-snowflakes--auth" aria-hidden="true">
+        @foreach([5,15,28,42,58,72,88] as $i => $left)
+            <span class="portal-snowflake portal-snowflake--{{ $i + 1 }}" style="left: {{ $left }}%;">❄</span>
+        @endforeach
+    </div>
+@endif
 <div class="auth-mockup-shell">
     <div class="auth-mockup-card shadow-lg">
         <div class="row g-0 auth-mockup-row">

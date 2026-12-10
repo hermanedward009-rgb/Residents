@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Exports\ElectricityReportExport;
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\CleaningCompletion;
 use App\Models\ElectricityPayment;
 use App\Models\ElectricityRoundArchive;
@@ -11,6 +12,7 @@ use App\Models\ElectricitySetting;
 use App\Models\Room;
 use App\Models\User;
 use App\Services\ElectricityRoundReportBuilder;
+use App\Services\PortalNotifier;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,6 +25,7 @@ class ReportController extends Controller
 {
     public function __construct(
         protected ElectricityRoundReportBuilder $roundReport,
+        protected PortalNotifier $notifier,
     ) {}
 
     public function index()
@@ -142,6 +145,18 @@ class ReportController extends Controller
             'notes' => "After archiving round {$roundNumber}. Set new period dates when ready.",
             'set_by' => Auth::id(),
         ]);
+
+        ActivityLog::record(
+            'electricity_round_completed',
+            "Electricity round {$roundNumber} completed — all rooms paid (TZS ".number_format($data['total_collected']).')'
+        );
+
+        $this->notifier->notifyApprovedResidents(
+            "Electricity round {$roundNumber} completed",
+            'All rooms have paid. The official PDF report is available on your dashboard and under Reports.',
+            route('reports.index'),
+            'lightning-charge'
+        );
 
         return back()->with('success', "Round {$roundNumber} report stored. Active report is now round {$nextRound} — set dates under Verify electricity.");
     }

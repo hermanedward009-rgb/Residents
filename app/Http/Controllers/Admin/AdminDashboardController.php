@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\ElectricityPayment;
+use App\Models\ElectricityRoundArchive;
 use App\Models\InternetPayment;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -22,13 +23,18 @@ class AdminDashboardController extends Controller
         $activityCount = ActivityLog::count();
         $notificationCount = DB::table('notifications')->count();
 
+        $latestCompletedRound = ElectricityRoundArchive::query()
+            ->orderByDesc('round_number')
+            ->first();
+
         return view('admin.dashboard', compact(
             'pendingRegistrations',
             'pendingPayments',
             'pendingInternet',
             'recentLogs',
             'activityCount',
-            'notificationCount'
+            'notificationCount',
+            'latestCompletedRound',
         ));
     }
 

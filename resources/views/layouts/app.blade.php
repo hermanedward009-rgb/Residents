@@ -7,18 +7,26 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=14" rel="stylesheet">
+    <link href="/css/portal.css?v=18" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
     @stack('styles')
 </head>
-<body class="portal-app"
-    data-notif-feed="{{ route('notifications.feed') }}"
-    data-prompt-push="{{ session('prompt_push') ? '1' : '0' }}"
->
 @php
+    $decemberSeason = now()->month === 12;
     $user = auth()->user()?->loadMissing('avatar');
     $unread = $user ? $user->unreadNotifications()->count() : 0;
 @endphp
+<body class="portal-app{{ $decemberSeason ? ' portal-december' : '' }}"
+    data-notif-feed="{{ route('notifications.feed') }}"
+    data-prompt-push="{{ session('prompt_push') ? '1' : '0' }}"
+>
+@if($decemberSeason)
+    <div class="portal-snowflakes" aria-hidden="true">
+        @foreach([3,8,12,18,25,33,41,52,61,68,74,82,90,95] as $i => $left)
+            <span class="portal-snowflake portal-snowflake--{{ $i + 1 }}" style="left: {{ $left }}%;">❄</span>
+        @endforeach
+    </div>
+@endif
 
 <aside class="portal-sidebar p-3" id="portalSidebar">
     <div class="sidebar-brand text-white mb-4 position-relative">
@@ -26,7 +34,7 @@
             <div class="sidebar-brand-icon"><i class="bi bi-buildings fs-5"></i></div>
             <div>
                 <span class="brand-title d-block text-white">BLOCK L</span>
-                <small class="text-white-50">Residents Portal</small>
+                <small class="text-white-50">Residents Portal@if($decemberSeason)<span class="portal-season-greet"> · Merry Christmas</span>@endif</small>
             </div>
         </div>
     </div>
@@ -63,7 +71,10 @@
 </aside>
 
 <div class="portal-main">
-    <header class="portal-header px-3 px-lg-4 py-3 sticky-top">
+    <header class="portal-header px-3 px-lg-4 py-3 sticky-top position-relative">
+        @if($decemberSeason)
+            <div class="portal-header-garland" aria-hidden="true"></div>
+        @endif
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center gap-3">
                 <button class="btn btn-link d-lg-none p-0" type="button" onclick="document.getElementById('portalSidebar').classList.toggle('show')">

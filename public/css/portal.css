@@ -1678,3 +1678,150 @@ code.user-select-all {
         padding-top: 1.5rem;
     }
 }
+
+/* ——— Round completed (dashboard) ——— */
+.round-completed-banner {
+    background: linear-gradient(125deg, #166534 0%, #15803d 42%, #14532d 100%);
+    color: #fff;
+    border-radius: var(--card-radius);
+    padding: 1.15rem 1.35rem;
+    box-shadow: 0 12px 32px rgba(22, 101, 52, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.round-completed-banner__icon {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    color: #fef08a;
+}
+
+.portal-december .round-completed-banner {
+    background: linear-gradient(125deg, #166534 0%, #b91c1c 55%, #14532d 100%);
+    box-shadow: 0 14px 36px rgba(185, 28, 28, 0.22);
+}
+
+/* ——— December / Christmas season ——— */
+body.portal-december.auth-split-body {
+    background: linear-gradient(145deg, #0f2744 0%, #1a3d2e 45%, #2d1b4e 100%);
+}
+
+.portal-snowflakes--auth .portal-snowflake {
+    opacity: 0.55;
+}
+
+body.portal-december {
+    background-color: #e6edf5;
+    background-image:
+        radial-gradient(circle at 0% 0%, rgba(220, 38, 38, 0.08), transparent 40%),
+        radial-gradient(circle at 100% 0%, rgba(22, 163, 74, 0.1), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(30, 58, 95, 0.07), transparent 45%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%231e3a5f' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+
+.portal-december .portal-sidebar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    z-index: 2;
+    background: repeating-linear-gradient(
+        90deg,
+        #dc2626 0 14px,
+        #fbbf24 14px 28px,
+        #16a34a 28px 42px,
+        #f8fafc 42px 56px
+    );
+    opacity: 0.92;
+}
+
+.portal-season-greet {
+    color: #fde68a !important;
+    font-weight: 600;
+}
+
+.portal-header-garland {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #16a34a, #dc2626, #16a34a, #fbbf24, #16a34a);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.portal-december .portal-header {
+    background: linear-gradient(180deg, #fff 0%, #fefce8 100%);
+}
+
+.portal-december .dashboard-hero,
+.portal-december .dashboard-welcome {
+    border: 1px solid rgba(22, 163, 74, 0.25);
+    box-shadow: 0 8px 28px rgba(22, 101, 52, 0.08);
+}
+
+.portal-december .card-portal {
+    border-color: rgba(22, 163, 74, 0.12);
+}
+
+.portal-snowflakes {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 1025;
+    overflow: hidden;
+}
+
+.portal-snowflake {
+    position: absolute;
+    top: -1.5rem;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 6px rgba(148, 163, 184, 0.5);
+    font-size: 12px;
+    animation: portal-snow-fall linear infinite;
+    opacity: 0.75;
+}
+
+.portal-snowflake--1 { animation-duration: 14s; animation-delay: 0s; font-size: 10px; }
+.portal-snowflake--2 { animation-duration: 18s; animation-delay: -3s; font-size: 14px; }
+.portal-snowflake--3 { animation-duration: 16s; animation-delay: -7s; }
+.portal-snowflake--4 { animation-duration: 20s; animation-delay: -2s; font-size: 11px; }
+.portal-snowflake--5 { animation-duration: 15s; animation-delay: -9s; font-size: 13px; }
+.portal-snowflake--6 { animation-duration: 22s; animation-delay: -5s; }
+.portal-snowflake--7 { animation-duration: 17s; animation-delay: -11s; font-size: 9px; }
+.portal-snowflake--8 { animation-duration: 19s; animation-delay: -1s; font-size: 12px; }
+.portal-snowflake--9 { animation-duration: 21s; animation-delay: -8s; }
+.portal-snowflake--10 { animation-duration: 16s; animation-delay: -4s; font-size: 11px; }
+.portal-snowflake--11 { animation-duration: 23s; animation-delay: -12s; font-size: 13px; }
+.portal-snowflake--12 { animation-duration: 18s; animation-delay: -6s; }
+.portal-snowflake--13 { animation-duration: 20s; animation-delay: -10s; font-size: 10px; }
+.portal-snowflake--14 { animation-duration: 17s; animation-delay: -14s; font-size: 12px; }
+
+@keyframes portal-snow-fall {
+    0% {
+        transform: translateY(-10px) translateX(0) rotate(0deg);
+        opacity: 0;
+    }
+    8% {
+        opacity: 0.8;
+    }
+    100% {
+        transform: translateY(100vh) translateX(18px) rotate(360deg);
+        opacity: 0.35;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .portal-snowflake {
+        animation: none;
+        display: none;
+    }
+}

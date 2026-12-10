@@ -2,6 +2,7 @@
 @section('page-title', 'Administrator')
 @section('page-subtitle', 'Overview, cleanup, and quick links')
 @section('content')
+@include('partials.round-completed-banner')
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <div class="card stat-card stat-card--gold p-4 h-100">
