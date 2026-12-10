@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=18" rel="stylesheet">
+    <link href="/css/portal.css?v=19" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
     @stack('styles')
 </head>
@@ -20,21 +20,26 @@
     data-notif-feed="{{ route('notifications.feed') }}"
     data-prompt-push="{{ session('prompt_push') ? '1' : '0' }}"
 >
-@if($decemberSeason)
-    <div class="portal-snowflakes" aria-hidden="true">
-        @foreach([3,8,12,18,25,33,41,52,61,68,74,82,90,95] as $i => $left)
-            <span class="portal-snowflake portal-snowflake--{{ $i + 1 }}" style="left: {{ $left }}%;">❄</span>
-        @endforeach
-    </div>
-@endif
+@include('partials.december-decorations')
 
-<aside class="portal-sidebar p-3" id="portalSidebar">
+<aside class="portal-sidebar p-3{{ $decemberSeason ? ' portal-december-glow' : '' }}" id="portalSidebar">
     <div class="sidebar-brand text-white mb-4 position-relative">
         <div class="d-flex align-items-center gap-3">
-            <div class="sidebar-brand-icon"><i class="bi bi-buildings fs-5"></i></div>
+            <div class="sidebar-brand-icon">
+                @if($decemberSeason)
+                    <span class="sidebar-season-emoji" aria-hidden="true">🎄</span>
+                @else
+                    <i class="bi bi-buildings fs-5"></i>
+                @endif
+            </div>
             <div>
                 <span class="brand-title d-block text-white">BLOCK L</span>
-                <small class="text-white-50">Residents Portal@if($decemberSeason)<span class="portal-season-greet"> · Merry Christmas</span>@endif</small>
+                <small class="text-white-50">
+                    Residents Portal
+                    @if($decemberSeason)
+                        <span class="portal-season-greet"> · Merry Christmas</span>
+                    @endif
+                </small>
             </div>
         </div>
     </div>
@@ -74,6 +79,11 @@
     <header class="portal-header px-3 px-lg-4 py-3 sticky-top position-relative">
         @if($decemberSeason)
             <div class="portal-header-garland" aria-hidden="true"></div>
+            <div class="portal-header-lights" aria-hidden="true">
+                @for($bulb = 0; $bulb < 16; $bulb++)
+                    <span class="portal-light-bulb portal-light-bulb--{{ $bulb % 4 }}"></span>
+                @endfor
+            </div>
         @endif
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center gap-3">
@@ -100,10 +110,10 @@
                     <button type="submit" class="btn btn-logout"><i class="bi bi-box-arrow-right me-1"></i>Logout</button>
                 </form>
                 <div class="d-none d-lg-flex align-items-center gap-2 ms-1">
-                    <img src="{{ $user->avatarUrl() }}" alt="" class="avatar">
+                    <img src="{{ $user?->avatarUrl() }}" alt="" class="avatar">
                     <div class="small">
-                        <div class="resident-name">{{ $user->displayName() }}</div>
-                        <div class="resident-meta">{{ $user->roomLabel() }}</div>
+                        <div class="resident-name">{{ $user?->displayName() }}</div>
+                        <div class="resident-meta">{{ $user?->roomLabel() }}</div>
                     </div>
                 </div>
             </div>
