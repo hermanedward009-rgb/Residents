@@ -88,7 +88,7 @@ class CleaningAdminController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-                foreach (CleaningSchedule::TOILET_FACILITIES as $facility) {
+            foreach (CleaningSchedule::TOILET_FACILITIES as $facility) {
                 for ($day = 0; $day < 7; $day++) {
                     $userId = $validated['timetable'][$facility][$day] ?? null;
                     $notes = $validated['notes'][$facility][$day] ?? null;
@@ -129,9 +129,18 @@ class CleaningAdminController extends Controller
             }
         });
 
-        $notifier->notifyApprovedResidents(
+        $assignees = User::query()
+            ->whereIn('id', CleaningSchedule::query()
+                ->whereIn('facility', CleaningSchedule::TOILET_FACILITIES)
+                ->whereNotNull('user_id')
+                ->distinct()
+                ->pluck('user_id'))
+            ->get();
+
+        $notifier->notifyUsers(
+            $assignees,
             'Toilet timetable updated',
-            'The Block L small & large toilet cleaning rota was arranged by the administrator.',
+            'Your toilet cleaning assignment may have changed. Open the schedule to confirm.',
             route('cleaning.index')
         );
 
@@ -181,13 +190,7 @@ class CleaningAdminController extends Controller
             ]
         );
 
-        $room = Room::find($validated['room_id']);
-        $facility = CleaningSchedule::FACILITIES[$validated['facility']] ?? 'Area';
-        $notifier->notifyApprovedResidents(
-            'Cleaning schedule updated',
-            "{$facility}: {$room->registeredMemberNames()} on duty.",
-            route('cleaning.index')
-        );
+        $this->notifyResidentsAboutCleaningChange($notifier, $validated['room_id'], $validated['facility'], $keys);
 
         return back()->with('success', 'Schedule saved.');
     }
@@ -213,13 +216,7 @@ class CleaningAdminController extends Controller
 
         $schedule->update($validated);
 
-        $room = Room::find($validated['room_id']);
-        $facility = CleaningSchedule::FACILITIES[$validated['facility']] ?? 'Area';
-        $notifier->notifyApprovedResidents(
-            'Cleaning schedule updated',
-            "{$facility}: {$room->registeredMemberNames()} on duty.",
-            route('cleaning.index')
-        );
+        $this->notifyResidentsAboutCleaningChange($notifier, $validated['room_id'], $validated['facility'], ['id' => $schedule->id]);
 
         return back()->with('success', 'Schedule updated.');
     }
@@ -253,5 +250,44 @@ class CleaningAdminController extends Controller
         );
 
         return back()->with('success', 'Cleaning marked complete.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $scheduleKeys
+     */
+    protected function notifyResidentsAboutCleaningChange(
+        PortalNotifier $notifier,
+        int $roomId,
+        string $facility,
+        array $scheduleKeys,
+    ): void {
+        $facilityLabel = CleaningSchedule::FACILITIES[$facility] ?? 'Cleaning';
+        $schedule = CleaningSchedule::query()->where($scheduleKeys)->first();
+
+        if (in_array($facility, CleaningSchedule::TOILET_FACILITIES, true) && $schedule?->user_id) {
+            $assignee = User::query()->find($schedule->user_id);
+            if ($assignee) {
+                $notifier->notifyUser(
+                    $assignee,
+                    'Cleaning schedule updated',
+                    "{$facilityLabel}: you have a cleaning assignment update.",
+                    route('cleaning.index')
+                );
+            }
+
+            return;
+        }
+
+        $room = Room::query()->find($roomId);
+        if (! $room) {
+            return;
+        }
+
+        $notifier->notifyUsers(
+            $room->activeResidents()->get(),
+            'Cleaning schedule updated',
+            "{$facilityLabel} for {$room->label} was updated.",
+            route('cleaning.index')
+        );
     }
 }

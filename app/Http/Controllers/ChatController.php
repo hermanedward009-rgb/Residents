@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\ChatConversation;
 use App\Models\ChatMessage;
 use App\Models\User;
+use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class ChatController extends Controller
 {
@@ -98,7 +100,7 @@ class ChatController extends Controller
         return redirect()->route('chat.show', $conversation);
     }
 
-    public function send(Request $request, ChatConversation $conversation)
+    public function send(Request $request, ChatConversation $conversation, PortalNotifier $notifier)
     {
         $user = Auth::user();
         abort_unless($this->userBelongsTo($conversation->id, $user->id), 403);
@@ -114,6 +116,23 @@ class ChatController extends Controller
 
         $conversation->participants()
             ->updateExistingPivot($user->id, ['last_read_at' => now()]);
+
+        $preview = Str::limit($validated['body'], 120);
+        $chatUrl = route('chat.show', $conversation);
+
+        $recipients = $conversation->participants()
+            ->where('users.id', '!=', $user->id)
+            ->get();
+
+        foreach ($recipients as $recipient) {
+            if ($conversation->type === 'direct') {
+                $title = 'New message from '.$user->displayName();
+            } else {
+                $title = 'New group message from '.$user->displayName();
+            }
+
+            $notifier->notifyUser($recipient, $title, $preview, $chatUrl, 'chat');
+        }
 
         Cache::forget($this->typingCacheKey($conversation->id, $user->id));
 

@@ -38,7 +38,7 @@ class AdviceController extends Controller
         ]);
 
         ActivityLog::record('advice_published', Auth::user()->name." published: {$post->subject}");
-        $notifier->notifyApprovedResidents(
+        $notifier->notifyAdmins(
             'New advice post',
             "{$post->subject} — by ".Auth::user()->name,
             route('advice.index')
@@ -57,17 +57,14 @@ class AdviceController extends Controller
             'body' => $validated['body'],
         ]);
 
-        $notifier->notifyUser(
-            $post->user,
-            'New comment',
-            Auth::user()->name.' commented on your post.',
-            route('advice.index')
-        );
-        $notifier->notifyApprovedResidents(
-            'New comment',
-            Auth::user()->name." commented on \"{$post->subject}\"",
-            route('advice.index')
-        );
+        if ($post->user_id !== Auth::id()) {
+            $notifier->notifyUser(
+                $post->user,
+                'New comment',
+                Auth::user()->name.' commented on your post.',
+                route('advice.index')
+            );
+        }
 
         return back()->with('success', 'Comment added.');
     }

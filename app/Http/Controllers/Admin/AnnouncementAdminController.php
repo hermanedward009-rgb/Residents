@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\Announcement;
-use App\Services\PortalNotifier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,7 +15,7 @@ class AnnouncementAdminController extends Controller
         return view('admin.announcements-create');
     }
 
-    public function store(Request $request, PortalNotifier $notifier)
+    public function store(Request $request)
     {
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -32,12 +31,6 @@ class AnnouncementAdminController extends Controller
         ]);
 
         ActivityLog::record('announcement', "Published: {$announcement->title}");
-        $notifier->notifyApprovedResidents(
-            'New announcement',
-            $announcement->title,
-            route('announcements.index'),
-            'megaphone'
-        );
 
         return redirect()->route('announcements.index')->with('success', 'Announcement published.');
     }

@@ -28,10 +28,24 @@ class PortalNotifier
         $this->sendWebPush($title, $message, $url);
     }
 
-    public function notifyUser(User $user, string $title, string $message, ?string $url = null): void
+    public function notifyUser(User $user, string $title, string $message, ?string $url = null, string $icon = 'bell'): void
     {
-        $user->notify(new PortalAlert($title, $message, 'bell', $url));
+        $user->notify(new PortalAlert($title, $message, $icon, $url));
         $this->sendWebPushToUser($user, $title, $message, $url);
+    }
+
+    /**
+     * @param  iterable<int, User>  $users
+     */
+    public function notifyUsers(iterable $users, string $title, string $message, ?string $url = null, string $icon = 'bell'): void
+    {
+        foreach ($users as $user) {
+            if (! $user instanceof User) {
+                continue;
+            }
+
+            $this->notifyUser($user, $title, $message, $url, $icon);
+        }
     }
 
     public function notifyAdmins(string $title, string $message, ?string $url = null): void
