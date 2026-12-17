@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=22" rel="stylesheet">
+    <link href="/css/portal.css?v=23" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
     @include('partials.pwa-head')
     @stack('styles')
@@ -27,7 +27,7 @@
         <div class="d-flex align-items-center gap-3">
             <div class="sidebar-brand-icon">
                 @if($decemberSeason)
-                    <span class="sidebar-season-emoji" aria-hidden="true">🎄</span>
+                    <span class="sidebar-season-emoji" aria-hidden="true">🎅</span>
                 @else
                     <i class="bi bi-buildings fs-5"></i>
                 @endif
@@ -123,6 +123,8 @@
         </div>
     </header>
 
+    @include('partials.admin-scroll-nav')
+
     <main class="p-3 p-lg-4 portal-content">
         @include('partials.pwa-install-panel')
         @if(session('success'))
@@ -160,7 +162,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body pt-0">
-                <p class="text-muted mb-0">Get <strong>news and notifications</strong> on this device — browser alerts when you’re away and pop-ups while you’re signed in.</p>
+                <p class="text-muted mb-0">Turn on alerts to get <strong>phone notifications</strong> (lock screen &amp; notification shade) when you’re away, plus in-app pop-ups while signed in.</p>
             </div>
             <div class="modal-footer border-0 flex-wrap gap-2">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="pushPromptLater">Not now</button>
@@ -172,8 +174,8 @@
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/pwa-install.js?v=3" defer></script>
-<script src="/js/push.js?v=2"></script>
-<script src="/js/live-alerts.js?v=2"></script>
+<script src="/js/push.js?v=3"></script>
+<script src="/js/live-alerts.js?v=3"></script>
 <script>
     const BLOCKL_PUSH_DONE_KEY = 'blockl_push_prompt_done';
 
@@ -200,6 +202,7 @@
         if (Notification.permission === 'granted') {
             localStorage.setItem('blockl_push_enabled', '1');
             markPushPromptDone();
+            window.trySilentPushSync?.();
             return;
         }
 

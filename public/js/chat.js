@@ -27,12 +27,12 @@
   const appendMessage = (m) => {
     if (box.querySelector(`[data-id="${m.id}"]`)) return;
     const row = document.createElement('div');
-    row.className = `chat-bubble-row ${m.mine ? 'mine' : ''}`;
+    row.className = `chat-message-stack ${m.mine ? 'mine' : ''}`;
     row.dataset.id = m.id;
     const safeBody = (m.body || '').replace(/</g, '&lt;').replace(/\n/g, '<br>');
     row.innerHTML = m.mine
-      ? `<div class="chat-bubble"><div class="chat-text">${safeBody}</div></div>`
-      : `<img src="${m.avatar}" class="chat-avatar" alt=""><div class="chat-bubble"><div class="chat-meta">${m.user_name}</div><div class="chat-text">${safeBody}</div></div>`;
+      ? `<div class="chat-bubble chat-bubble-v2"><div class="chat-text">${safeBody}</div></div>`
+      : `<img src="${m.avatar}" class="chat-avatar chat-avatar-v2" alt=""><div class="chat-bubble chat-bubble-v2"><div class="chat-meta-v2">${m.user_name}</div><div class="chat-text">${safeBody}</div></div>`;
     box.appendChild(row);
     scrollBottom();
   };

@@ -151,9 +151,11 @@ self.addEventListener('push', function (event) {
         body: data.body,
         icon: '/images/icon-192.png',
         badge: '/images/icon-192.png',
-        vibrate: [120, 60, 120],
-        tag: data.tag || 'blockl-portal',
+        vibrate: [200, 100, 200, 100, 200],
+        tag: data.tag || 'blockl-portal-' + Date.now(),
         renotify: true,
+        requireInteraction: false,
+        silent: false,
         data: { url: data.url || '/login' },
     };
 
@@ -162,6 +164,21 @@ self.addEventListener('push', function (event) {
 
 self.addEventListener('notificationclick', function (event) {
     event.notification.close();
-    const url = event.notification.data?.url || '/login';
-    event.waitUntil(clients.openWindow(url));
+  const raw = event.notification.data?.url || '/login';
+    const url = raw.startsWith('http') ? raw : new URL(raw, self.location.origin).href;
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+            for (const client of clientList) {
+                if (client.url.startsWith(self.location.origin) && 'focus' in client) {
+                    if ('navigate' in client) {
+                        return client.navigate(url).then(() => client.focus());
+                    }
+                    return client.focus();
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(url);
+            }
+        })
+    );
 });

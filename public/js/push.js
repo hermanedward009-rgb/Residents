@@ -9,17 +9,27 @@ function urlBase64ToUint8Array(base64String) {
     return output;
 }
 
-async function registerPortalPush() {
+async function registerPortalPush({ askPermission = true } = {}) {
     if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
         return { ok: false, reason: 'unsupported' };
     }
 
-    const permission = await Notification.requestPermission();
-    if (permission !== 'granted') {
-        return { ok: false, reason: 'denied' };
+    if (Notification.permission !== 'granted') {
+        if (!askPermission) {
+            return { ok: false, reason: 'not-granted' };
+        }
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') {
+            return { ok: false, reason: 'denied' };
+        }
     }
 
-    const reg = await navigator.serviceWorker.register('/sw.js');
+    let reg = await navigator.serviceWorker.getRegistration('/');
+    if (!reg) {
+        reg = await navigator.serviceWorker.register('/sw.js');
+    }
+    await navigator.serviceWorker.ready;
+    reg = (await navigator.serviceWorker.getRegistration('/')) || reg;
     const keyRes = await fetch('/push/vapid-public-key', {
         headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
         credentials: 'same-origin',
@@ -64,18 +74,22 @@ async function registerPortalPush() {
     return { ok: true };
 }
 
-async function trySilentPushSync() {
+async function syncPushSubscription() {
     if (!('Notification' in window) || Notification.permission !== 'granted') {
         return;
     }
-    if (localStorage.getItem('blockl_push_enabled') === '1') {
-        await registerPortalPush();
-    }
+    await registerPortalPush({ askPermission: false });
 }
 
-window.enableBlockLPush = registerPortalPush;
-window.trySilentPushSync = trySilentPushSync;
+window.enableBlockLPush = () => registerPortalPush({ askPermission: true });
+window.trySilentPushSync = syncPushSubscription;
 
 document.addEventListener('DOMContentLoaded', () => {
-    trySilentPushSync();
+    syncPushSubscription();
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+        syncPushSubscription();
+    }
 });

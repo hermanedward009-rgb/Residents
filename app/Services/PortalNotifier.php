@@ -6,6 +6,7 @@ use App\Models\PushSubscription;
 use App\Models\User;
 use App\Notifications\PortalAlert;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\WebPush;
 
@@ -85,11 +86,7 @@ class PortalNotifier
                 ],
             ]);
 
-            $payload = json_encode([
-                'title' => $title,
-                'body' => $body,
-                'url' => $url ?? url('/dashboard'),
-            ]);
+            $payload = json_encode($this->pushPayload($title, $body, $url));
 
             foreach ($subscriptions as $sub) {
                 $webPush->queueNotification(
@@ -136,11 +133,7 @@ class PortalNotifier
                 ],
             ]);
 
-            $payload = json_encode([
-                'title' => $title,
-                'body' => $body,
-                'url' => $url ?? url('/dashboard'),
-            ]);
+            $payload = json_encode($this->pushPayload($title, $body, $url));
 
             foreach ($subscriptions as $sub) {
                 $webPush->queueNotification(
@@ -158,5 +151,23 @@ class PortalNotifier
         } catch (\Throwable $e) {
             Log::error('Web push user error: '.$e->getMessage());
         }
+    }
+
+    /**
+     * @return array{title: string, body: string, url: string, tag: string}
+     */
+    protected function pushPayload(string $title, string $body, ?string $url): array
+    {
+        $target = $url ?? route('dashboard');
+        if (! str_starts_with($target, 'http')) {
+            $target = url($target);
+        }
+
+        return [
+            'title' => $title,
+            'body' => $body,
+            'url' => $target,
+            'tag' => 'blockl-'.Str::uuid()->toString(),
+        ];
     }
 }

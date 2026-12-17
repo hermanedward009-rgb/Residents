@@ -8,11 +8,12 @@
         @endforeach
     </div>
     <div class="portal-festive-corners" aria-hidden="true">
-        <span class="portal-festive-corner portal-festive-corner--tl">🎄</span>
-        <span class="portal-festive-corner portal-festive-corner--tr">✨</span>
+        <span class="portal-festive-corner portal-festive-corner--tl">🎅</span>
+        <span class="portal-festive-corner portal-festive-corner--tr">🎄</span>
         <span class="portal-festive-corner portal-festive-corner--bl">🎁</span>
         <span class="portal-festive-corner portal-festive-corner--br">⭐</span>
     </div>
+    <div class="portal-santa-float" aria-hidden="true">🎅</div>
     <div class="portal-festive-bunting" aria-hidden="true">
         <span>🎅</span><span>⛄</span><span>🔔</span><span>🕯️</span><span>🍪</span><span>🎁</span><span>❄️</span><span>🦌</span>
     </div>

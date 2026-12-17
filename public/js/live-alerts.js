@@ -88,6 +88,7 @@
                     icon: '/images/icon-192.png',
                     badge: '/images/icon-192.png',
                     renotify: true,
+                    vibrate: [180, 90, 180],
                 });
             } catch (e) {}
         }
