@@ -56,14 +56,31 @@ body {
     width: var(--sidebar-width);
     background: linear-gradient(168deg, #1a3556 0%, var(--navy-dark) 48%, #081525 100%);
     min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
     position: fixed;
     left: 0;
     top: 0;
     z-index: 1030;
     transition: transform var(--transition);
     box-shadow: 4px 0 32px rgba(8, 21, 37, 0.45);
-    padding-bottom: 5.75rem !important;
     border-right: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.portal-sidebar > .nav.flex-column {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    padding-bottom: 0.35rem;
+    margin-right: -0.35rem;
+    padding-right: 0.35rem;
 }
 
 .portal-sidebar::before {
@@ -664,9 +681,32 @@ body {
     background: rgba(74, 222, 128, 0.2);
 }
 
+.sidebar-logout {
+    flex-shrink: 0;
+    margin-top: auto;
+    position: relative;
+    z-index: 2;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: linear-gradient(180deg, rgba(8, 21, 37, 0), rgba(8, 21, 37, 0.92) 28%);
+}
+
 .sidebar-logout .btn {
     font-weight: 600;
     border-radius: 0.7rem;
+}
+
+.portal-main {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.portal-content {
+    max-width: 100%;
+}
+
+.portal-content .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 @media (max-width: 991.98px) {
@@ -682,7 +722,45 @@ body {
 
     .portal-main {
         margin-left: 0;
-        padding-bottom: 4.85rem;
+        padding-bottom: calc(4.85rem + env(safe-area-inset-bottom, 0px));
+        width: 100%;
+    }
+
+    .portal-content {
+        overflow-x: auto;
+        overflow-y: visible;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .portal-header .page-title {
+        font-size: 1rem;
+        max-width: min(52vw, 14rem);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .chat-layout {
+        min-height: min(62vh, 560px);
+    }
+
+    .chat-sidebar,
+    .chat-main {
+        max-height: none;
+        min-height: min(52vh, 480px);
+    }
+
+    .chat-sidebar {
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .auth-split-body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        min-height: 100dvh;
+        height: auto;
+        align-items: flex-start;
     }
 
     .mobile-bottom-nav {
