@@ -1,12 +1,12 @@
 /* Block L Residents Portal — service worker (push + static asset cache). */
-const CACHE_VERSION = 'blockl-portal-static-v1';
+const CACHE_VERSION = 'blockl-portal-static-v2';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [
     OFFLINE_URL,
     '/manifest.webmanifest',
-    '/icons/icon-192.png',
-    '/icons/icon-512.png',
+    '/images/icon-192.png',
+    '/images/icon-512.png',
     '/css/portal.css',
     '/js/push.js',
     '/js/live-alerts.js',
@@ -94,7 +94,11 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    if (pathname.startsWith('/icons/') || pathname === '/manifest.webmanifest' || STATIC_PATH_PATTERN.test(pathname)) {
+    if (
+        pathname.startsWith('/images/icon-') ||
+        pathname === '/manifest.webmanifest' ||
+        STATIC_PATH_PATTERN.test(pathname)
+    ) {
         event.respondWith(cacheFirstStatic(request));
     }
 });
@@ -145,8 +149,8 @@ self.addEventListener('push', function (event) {
 
     const options = {
         body: data.body,
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-192.png',
+        icon: '/images/icon-192.png',
+        badge: '/images/icon-192.png',
         vibrate: [120, 60, 120],
         tag: data.tag || 'blockl-portal',
         renotify: true,

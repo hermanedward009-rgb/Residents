@@ -1,7 +1,7 @@
-<div class="pwa-install-card mb-3 d-none" data-pwa-install-root id="pwaInstallCard">
+<div class="pwa-install-card mb-3" data-pwa-install-root id="pwaInstallCard">
     <div class="d-flex flex-wrap align-items-start gap-3">
         <div class="pwa-install-icon flex-shrink-0">
-            <img src="{{ asset('icons/icon-192.png') }}" width="48" height="48" alt="">
+            <img src="{{ asset('images/icon-192.png') }}" width="48" height="48" alt="">
         </div>
         <div class="flex-grow-1">
             <div class="fw-bold mb-1">Install Block L Residents</div>
@@ -15,13 +15,28 @@
                 <button type="button" class="btn btn-outline-secondary btn-sm d-none" data-pwa-install-btn data-pwa-install-ios>
                     <i class="bi bi-phone me-1"></i> How to install on iPhone/iPad
                 </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm d-none" data-pwa-install-btn data-pwa-install-desktop>
+                    <i class="bi bi-window-plus me-1"></i> Install on this device
+                </button>
                 <button type="button" class="btn btn-link btn-sm text-muted" data-pwa-install-dismiss>Not now</button>
             </div>
         </div>
     </div>
 </div>
 
-<div class="card card-portal mb-3 d-none" id="pwaIosInstructions" data-pwa-install-ios>
+<div class="card card-portal mb-3 d-none" id="pwaDesktopInstructions">
+    <div class="card-body">
+        <h2 class="h6 fw-bold mb-2"><i class="bi bi-pc-display me-1"></i> Install on Chrome, Edge, or Android browser</h2>
+        <ol class="small mb-0 ps-3">
+            <li class="mb-1">Use <strong>Chrome</strong> or <strong>Edge</strong> on this device (HTTPS required — this site is already secure).</li>
+            <li class="mb-1">Open the browser <strong>menu</strong> <i class="bi bi-three-dots-vertical"></i> (top right on desktop, or ⋮ on Android).</li>
+            <li class="mb-1">Choose <strong>Install Block L Residents</strong> or <strong>Add to Home screen</strong>.</li>
+            <li>Confirm install. If you do not see that option, refresh this page, stay on it for a few seconds, then check the menu again.</li>
+        </ol>
+    </div>
+</div>
+
+<div class="card card-portal mb-3 d-none" id="pwaIosInstructions">
     <div class="card-body">
         <h2 class="h6 fw-bold mb-2"><i class="bi bi-apple me-1"></i> Install on iPhone or iPad (Safari)</h2>
         <ol class="small mb-0 ps-3">

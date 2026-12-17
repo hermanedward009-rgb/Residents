@@ -56,7 +56,7 @@
     }, 6000);
 })();
 </script>
-<script src="/js/pwa-install.js?v=1" defer></script>
+<script src="/js/pwa-install.js?v=2" defer></script>
 @stack('scripts')
 </body>
 </html>

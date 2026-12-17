@@ -31,7 +31,11 @@ class PwaAssetController extends Controller
             abort(404);
         }
 
-        return $this->publicFile('icons/'.$icon, 'image/png');
+        $relativePath = is_file(public_path('images/'.$icon))
+            ? 'images/'.$icon
+            : 'icons/'.$icon;
+
+        return $this->publicFile($relativePath, 'image/png');
     }
 
     private function publicFile(string $relativePath, string $contentType): BinaryFileResponse

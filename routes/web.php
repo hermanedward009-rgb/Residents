@@ -31,6 +31,8 @@ Route::get('/sw.js', [PwaAssetController::class, 'serviceWorker']);
 Route::get('/offline.html', [PwaAssetController::class, 'offline']);
 Route::get('/icons/{icon}', [PwaAssetController::class, 'icon'])
     ->where('icon', 'icon-(192|512)\.png');
+Route::get('/images/{icon}', [PwaAssetController::class, 'icon'])
+    ->where('icon', 'icon-(192|512)\.png');
 
 Route::redirect('/', '/login');
 

@@ -5,6 +5,13 @@
     const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = () =>
         window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isChromiumInstallable = () => {
+        const ua = navigator.userAgent;
+        const chromium = /Chrome|CriOS|Edg\//i.test(ua) && !/OPR\//i.test(ua);
+        const mobileAndroid = /Android/i.test(ua);
+
+        return chromium || mobileAndroid;
+    };
 
     function q(id) {
         return document.getElementById(id);
@@ -19,6 +26,8 @@
 
     function hideInstallUi() {
         document.querySelectorAll('[data-pwa-install-root]').forEach((root) => root.classList.add('d-none'));
+        setVisible(q('pwaIosInstructions'), false);
+        setVisible(q('pwaDesktopInstructions'), false);
     }
 
     async function registerServiceWorker() {
@@ -44,10 +53,22 @@
                     return;
                 }
 
-                const iosPanel = q('pwaIosInstructions');
-                if (iosPanel && isIos()) {
-                    iosPanel.classList.remove('d-none');
-                    iosPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                if (button.matches('[data-pwa-install-ios]')) {
+                    const iosPanel = q('pwaIosInstructions');
+                    if (iosPanel) {
+                        iosPanel.classList.remove('d-none');
+                        iosPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+
+                    return;
+                }
+
+                if (button.matches('[data-pwa-install-desktop]')) {
+                    const desktopPanel = q('pwaDesktopInstructions');
+                    if (desktopPanel) {
+                        desktopPanel.classList.remove('d-none');
+                        desktopPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
                 }
             });
         });
@@ -68,13 +89,12 @@
 
         const androidReady = Boolean(deferredPrompt);
         const iosMode = isIos() && !isStandalone();
+        const showDesktopHelp = !iosMode && !androidReady && isChromiumInstallable();
 
         document.querySelectorAll('[data-pwa-install-android]').forEach((el) => setVisible(el, androidReady));
-        document.querySelectorAll('[data-pwa-install-ios]').forEach((el) => setVisible(el, iosMode && !androidReady));
-        document.querySelectorAll('[data-pwa-install-root]').forEach((root) => {
-            const show = androidReady || iosMode;
-            root.classList.toggle('d-none', !show);
-        });
+        document.querySelectorAll('[data-pwa-install-ios]').forEach((el) => setVisible(el, iosMode));
+        document.querySelectorAll('[data-pwa-install-desktop]').forEach((el) => setVisible(el, showDesktopHelp));
+        document.querySelectorAll('[data-pwa-install-root]').forEach((root) => root.classList.remove('d-none'));
     }
 
     window.addEventListener('beforeinstallprompt', (event) => {
@@ -92,10 +112,5 @@
         registerServiceWorker();
         bindInstallButtons();
         updateInstallVisibility();
-
-        if (isIos() && !isStandalone()) {
-            document.querySelectorAll('[data-pwa-install-ios]').forEach((el) => setVisible(el, true));
-            document.querySelectorAll('[data-pwa-install-root]').forEach((root) => root.classList.remove('d-none'));
-        }
     });
 })();

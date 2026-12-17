@@ -31,8 +31,9 @@ class PwaAssetsTest extends TestCase
 
     public function test_pwa_icons_are_available(): void
     {
+        $this->get('/images/icon-192.png')->assertOk();
+        $this->get('/images/icon-512.png')->assertOk();
         $this->get('/icons/icon-192.png')->assertOk();
-        $this->get('/icons/icon-512.png')->assertOk();
     }
 
     public function test_login_page_includes_manifest_link(): void
