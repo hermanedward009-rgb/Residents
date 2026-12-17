@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=23" rel="stylesheet">
+    <link href="/css/portal.css?v=24" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
     @include('partials.pwa-head')
     @stack('styles')
@@ -21,59 +21,7 @@
     data-notif-feed="{{ route('notifications.feed') }}"
 >
 @include('partials.december-decorations')
-
-<aside class="portal-sidebar p-3{{ $decemberSeason ? ' portal-december-glow' : '' }}" id="portalSidebar">
-    <div class="sidebar-brand text-white mb-4 position-relative">
-        <div class="d-flex align-items-center gap-3">
-            <div class="sidebar-brand-icon">
-                @if($decemberSeason)
-                    <span class="sidebar-season-emoji" aria-hidden="true">🎅</span>
-                @else
-                    <i class="bi bi-buildings fs-5"></i>
-                @endif
-            </div>
-            <div>
-                <span class="brand-title d-block text-white">BLOCK L</span>
-                <small class="text-white-50">
-                    Residents Portal
-                    @if($decemberSeason)
-                        <span class="portal-season-greet"> · Merry Christmas</span>
-                    @endif
-                </small>
-            </div>
-        </div>
-    </div>
-    <nav class="nav flex-column position-relative">
-        <div class="nav-section-label">Main menu</div>
-        @if($user?->isAdmin())
-            <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2 me-2"></i>Admin</a>
-        @endif
-        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}"><i class="bi bi-grid me-2"></i>Dashboard</a>
-        <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.show') }}"><i class="bi bi-person-circle me-2"></i>Profile</a>
-        <a class="nav-link {{ request()->routeIs('electricity.*') ? 'active' : '' }}" href="{{ route('electricity.index') }}"><i class="bi bi-lightning-charge me-2"></i>Electricity</a>
-        <a class="nav-link {{ request()->routeIs('internet.*') ? 'active' : '' }}" href="{{ route('internet.index') }}"><i class="bi bi-wifi me-2"></i>Internet</a>
-        <a class="nav-link {{ request()->routeIs('cleaning.index') ? 'active' : '' }}" href="{{ route('cleaning.index') }}"><i class="bi bi-droplet me-2"></i>Toilet schedule</a>
-        <a class="nav-link {{ request()->routeIs('residents.*') || request()->routeIs('chat.*') ? 'active' : '' }}" href="{{ route('chat.index') }}"><i class="bi bi-chat-dots me-2"></i>Residents & chat</a>
-        <a class="nav-link {{ request()->routeIs('advice.*') ? 'active' : '' }}" href="{{ route('advice.index') }}"><i class="bi bi-chat-heart me-2"></i>Advice</a>
-        <a class="nav-link {{ request()->routeIs('announcements.*') ? 'active' : '' }}" href="{{ route('announcements.index') }}"><i class="bi bi-megaphone me-2"></i>Announcements</a>
-        <a class="nav-link {{ request()->routeIs('reports.*') ? 'active' : '' }}" href="{{ route('reports.index') }}"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports</a>
-        @if($user?->isAdmin())
-            <div class="nav-section-label">Administration</div>
-            <a class="nav-link" href="{{ route('admin.registrations') }}"><i class="bi bi-people me-2"></i>Residents</a>
-            <a class="nav-link" href="{{ route('admin.electricity') }}"><i class="bi bi-check2-square me-2"></i>Verify electricity</a>
-            <a class="nav-link" href="{{ route('admin.internet') }}"><i class="bi bi-wifi me-2"></i>Verify internet</a>
-            <a class="nav-link {{ request()->routeIs('admin.cleaning') && !request()->routeIs('admin.cleaning.toilets*') ? 'active' : '' }}" href="{{ route('admin.cleaning') }}"><i class="bi bi-calendar-check me-2"></i>Room schedules</a>
-            <a class="nav-link {{ request()->routeIs('admin.cleaning.toilets*') ? 'active' : '' }}" href="{{ route('admin.cleaning.toilets') }}"><i class="bi bi-droplet-fill me-2"></i>Manage toilet rota</a>
-            <a class="nav-link" href="{{ route('admin.reports') }}"><i class="bi bi-file-earmark-bar-graph me-2"></i>Reports</a>
-        @endif
-    </nav>
-    <div class="sidebar-logout p-3 pt-2">
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="btn btn-logout w-100"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
-        </form>
-    </div>
-</aside>
+@include('partials.portal-sidebar', ['user' => $user, 'unread' => $unread, 'decemberSeason' => $decemberSeason])
 
 <div class="portal-main">
     <header class="portal-header px-3 px-lg-4 py-3 sticky-top position-relative">
@@ -87,7 +35,7 @@
         @endif
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
             <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-link d-lg-none p-0" type="button" onclick="document.getElementById('portalSidebar').classList.toggle('show')">
+                <button class="btn btn-link d-lg-none p-0" type="button" onclick="window.portalToggleSidebar?.()">
                     <i class="bi bi-list fs-3" style="color: var(--navy)"></i>
                 </button>
                 <div>
@@ -173,6 +121,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/portal-sidebar.js?v=1" defer></script>
 <script src="/js/pwa-install.js?v=3" defer></script>
 <script src="/js/push.js?v=3"></script>
 <script src="/js/live-alerts.js?v=3"></script>

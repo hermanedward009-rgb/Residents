@@ -21,5 +21,7 @@ class DashboardAccessTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Hello', false);
+        $response->assertSee('portal-sidebar--premium', false);
+        $response->assertSee('Block L – Better Together', false);
     }
 }
