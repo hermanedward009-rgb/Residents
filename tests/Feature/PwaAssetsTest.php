@@ -15,6 +15,11 @@ class PwaAssetsTest extends TestCase
             'application/manifest+json',
             (string) $response->headers->get('content-type')
         );
+
+        $base = rtrim((string) config('app.url'), '/');
+        $response->assertJsonPath('id', $base.'/pwa/block-l-residents');
+        $response->assertJsonPath('prefer_related_applications', false);
+        $response->assertJsonPath('start_url', $base.'/login');
     }
 
     public function test_service_worker_is_available(): void

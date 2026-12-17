@@ -5,10 +5,12 @@
     const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
     const isStandalone = () =>
         window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isAndroid = () => /Android/i.test(navigator.userAgent);
+    const isSamsungBrowser = () => /SamsungBrowser/i.test(navigator.userAgent);
     const isChromiumInstallable = () => {
         const ua = navigator.userAgent;
         const chromium = /Chrome|CriOS|Edg\//i.test(ua) && !/OPR\//i.test(ua);
-        const mobileAndroid = /Android/i.test(ua);
+        const mobileAndroid = isAndroid();
 
         return chromium || mobileAndroid;
     };
@@ -28,6 +30,7 @@
         document.querySelectorAll('[data-pwa-install-root]').forEach((root) => root.classList.add('d-none'));
         setVisible(q('pwaIosInstructions'), false);
         setVisible(q('pwaDesktopInstructions'), false);
+        setVisible(q('pwaAndroidPlayProtect'), false);
     }
 
     async function registerServiceWorker() {
@@ -63,6 +66,14 @@
                     return;
                 }
 
+                if (button.matches('[data-pwa-install-android]') && isAndroid()) {
+                    const androidPanel = q('pwaAndroidPlayProtect');
+                    if (androidPanel) {
+                        androidPanel.classList.remove('d-none');
+                        androidPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                }
+
                 if (button.matches('[data-pwa-install-desktop]')) {
                     const desktopPanel = q('pwaDesktopInstructions');
                     if (desktopPanel) {
@@ -95,6 +106,13 @@
         document.querySelectorAll('[data-pwa-install-ios]').forEach((el) => setVisible(el, iosMode));
         document.querySelectorAll('[data-pwa-install-desktop]').forEach((el) => setVisible(el, showDesktopHelp));
         document.querySelectorAll('[data-pwa-install-root]').forEach((root) => root.classList.remove('d-none'));
+
+        if (isAndroid() && !isStandalone()) {
+            setVisible(q('pwaAndroidPlayProtect'), true);
+            if (isSamsungBrowser()) {
+                setVisible(q('pwaAndroidPlayProtect'), true);
+            }
+        }
     }
 
     window.addEventListener('beforeinstallprompt', (event) => {

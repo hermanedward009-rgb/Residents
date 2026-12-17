@@ -1,5 +1,5 @@
 /* Block L Residents Portal — service worker (push + static asset cache). */
-const CACHE_VERSION = 'blockl-portal-static-v2';
+const CACHE_VERSION = 'blockl-portal-static-v3';
 const OFFLINE_URL = '/offline.html';
 
 const PRECACHE_ASSETS = [

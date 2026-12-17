@@ -24,11 +24,24 @@
     </div>
 </div>
 
+<div class="card card-portal mb-3 d-none" id="pwaAndroidPlayProtect">
+    <div class="card-body">
+        <h2 class="h6 fw-bold mb-2"><i class="bi bi-shield-check me-1"></i> Android: avoid “Unsafe app blocked”</h2>
+        <p class="small text-muted">This is a safe website app (PWA), not a Play Store download. Google sometimes blocks outdated install wrappers — use Chrome:</p>
+        <ol class="small mb-2 ps-3">
+            <li class="mb-1">Open <strong>Google Chrome</strong> (not Samsung Internet or in-app browsers).</li>
+            <li class="mb-1">Go to this site, tap <strong>⋮</strong> → <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li class="mb-1">If Play Protect appears, tap <strong>More details</strong> → <strong>Install anyway</strong> (the Block L site itself is secure).</li>
+        </ol>
+        <p class="small mb-0 text-muted">Shortcut only: menu → <strong>Add to Home screen</strong> also works and skips Play Protect checks.</p>
+    </div>
+</div>
+
 <div class="card card-portal mb-3 d-none" id="pwaDesktopInstructions">
     <div class="card-body">
         <h2 class="h6 fw-bold mb-2"><i class="bi bi-pc-display me-1"></i> Install on Chrome, Edge, or Android browser</h2>
         <ol class="small mb-0 ps-3">
-            <li class="mb-1">Use <strong>Chrome</strong> or <strong>Edge</strong> on this device (HTTPS required — this site is already secure).</li>
+            <li class="mb-1">Use <strong>Google Chrome</strong> on Android (recommended). Edge works on desktop.</li>
             <li class="mb-1">Open the browser <strong>menu</strong> <i class="bi bi-three-dots-vertical"></i> (top right on desktop, or ⋮ on Android).</li>
             <li class="mb-1">Choose <strong>Install Block L Residents</strong> or <strong>Add to Home screen</strong>.</li>
             <li>Confirm install. If you do not see that option, refresh this page, stay on it for a few seconds, then check the menu again.</li>

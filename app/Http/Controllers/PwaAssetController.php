@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\PwaManifest;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class PwaAssetController extends Controller
 {
-    public function manifest(): BinaryFileResponse
+    public function manifest(): JsonResponse
     {
-        return $this->publicFile('manifest.webmanifest', 'application/manifest+json');
+        return response()->json(PwaManifest::document(), 200, [
+            'Content-Type' => 'application/manifest+json; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
+        ]);
     }
 
     public function serviceWorker(): BinaryFileResponse

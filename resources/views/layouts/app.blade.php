@@ -171,7 +171,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-<script src="/js/pwa-install.js?v=2" defer></script>
+<script src="/js/pwa-install.js?v=3" defer></script>
 <script src="/js/push.js?v=2"></script>
 <script src="/js/live-alerts.js?v=2"></script>
 <script>
