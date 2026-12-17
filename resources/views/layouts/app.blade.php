@@ -7,7 +7,7 @@
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=21" rel="stylesheet">
+    <link href="/css/portal.css?v=22" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
     @include('partials.pwa-head')
     @stack('styles')
@@ -19,7 +19,6 @@
 @endphp
 <body class="portal-app{{ $decemberSeason ? ' portal-december' : '' }}"
     data-notif-feed="{{ route('notifications.feed') }}"
-    data-prompt-push="{{ session('prompt_push') ? '1' : '0' }}"
 >
 @include('partials.december-decorations')
 
@@ -102,6 +101,9 @@
                 <button type="button" class="btn btn-outline-secondary btn-sm d-none d-sm-inline-flex" id="btnEnablePush">
                     <i class="bi bi-bell-fill"></i> Alerts
                 </button>
+                <a href="{{ route('profile.show') }}" class="d-flex d-lg-none align-items-center text-decoration-none" title="Your profile">
+                    <img src="{{ $user?->avatarUrl() }}" alt="" class="avatar avatar-header-mobile" width="40" height="40">
+                </a>
                 <a href="{{ route('notifications.index') }}" class="btn-icon-round position-relative text-decoration-none">
                     <i class="bi bi-bell"></i>
                     <span id="notifCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger notification-badge {{ $unread ? '' : 'd-none' }}">{{ $unread }}</span>
@@ -171,36 +173,57 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="/js/pwa-install.js?v=2" defer></script>
 <script src="/js/push.js?v=2"></script>
-<script src="/js/live-alerts.js?v=1"></script>
+<script src="/js/live-alerts.js?v=2"></script>
 <script>
+    const BLOCKL_PUSH_DONE_KEY = 'blockl_push_prompt_done';
+
+    function markPushPromptDone() {
+        localStorage.setItem(BLOCKL_PUSH_DONE_KEY, '1');
+    }
+
     document.getElementById('btnEnablePush')?.addEventListener('click', async () => {
         const result = await window.enableBlockLPush?.();
         if (result?.ok) {
-            alert('Alerts enabled on this device. You will receive news and notifications here.');
+            markPushPromptDone();
         } else if (result?.reason === 'denied') {
+            markPushPromptDone();
             alert('Notifications are blocked in your browser settings. Allow them for this site to receive alerts.');
         }
     });
 
     (function () {
-        const shouldPrompt = document.body.dataset.promptPush === '1';
-        const skipped = localStorage.getItem('blockl_push_prompt_skip') === '1';
-        const enabled = localStorage.getItem('blockl_push_enabled') === '1';
         const modalEl = document.getElementById('pushPromptModal');
-        if (!modalEl || !shouldPrompt || skipped || enabled) {
+        if (!modalEl || !('Notification' in window)) {
             return;
         }
+
+        if (Notification.permission === 'granted') {
+            localStorage.setItem('blockl_push_enabled', '1');
+            markPushPromptDone();
+            return;
+        }
+
+        if (localStorage.getItem('blockl_push_prompt_skip') === '1') {
+            markPushPromptDone();
+        }
+
+        if (Notification.permission === 'denied' || localStorage.getItem(BLOCKL_PUSH_DONE_KEY) === '1') {
+            return;
+        }
+
         const modal = new bootstrap.Modal(modalEl);
         modal.show();
         document.getElementById('pushPromptEnable')?.addEventListener('click', async () => {
             const result = await window.enableBlockLPush?.();
             modal.hide();
             if (result?.ok) {
-                localStorage.removeItem('blockl_push_prompt_skip');
+                markPushPromptDone();
+            } else if (result?.reason === 'denied') {
+                markPushPromptDone();
             }
         });
         document.getElementById('pushPromptLater')?.addEventListener('click', () => {
-            localStorage.setItem('blockl_push_prompt_skip', '1');
+            markPushPromptDone();
         });
     })();
 </script>

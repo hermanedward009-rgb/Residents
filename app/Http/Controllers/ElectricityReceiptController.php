@@ -16,7 +16,7 @@ class ElectricityReceiptController extends Controller
             abort(403);
         }
 
-        if (! $viewer->isAdmin() && $payment->user_id !== $viewer->id) {
+        if (! $viewer->isApproved()) {
             abort(403);
         }
 

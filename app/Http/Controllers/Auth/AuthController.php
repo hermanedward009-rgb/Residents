@@ -97,15 +97,11 @@ class AuthController extends Controller
         }
 
         if ($user->isAdmin()) {
-            return redirect()
-                ->intended(route('admin.dashboard'))
-                ->with('prompt_push', true);
+            return redirect()->intended(route('admin.dashboard'));
         }
 
         return match ($user->approval_status) {
-            'approved' => redirect()
-                ->intended(route('dashboard'))
-                ->with('prompt_push', true),
+            'approved' => redirect()->intended(route('dashboard')),
             'pending' => redirect()->route('pending-approval'),
             'rejected' => $this->denyPortalAccess($request, 'Your registration was not approved. Please contact the Block L administrator.'),
             'deactivated' => $this->denyPortalAccess($request, 'Your account has been deactivated. Contact the administrator to restore access.'),

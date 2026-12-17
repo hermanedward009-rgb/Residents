@@ -60,6 +60,7 @@ async function registerPortalPush() {
     }
 
     localStorage.setItem('blockl_push_enabled', '1');
+    localStorage.setItem('blockl_push_prompt_done', '1');
     return { ok: true };
 }
 

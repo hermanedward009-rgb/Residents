@@ -85,7 +85,9 @@
                 new Notification(item.title, {
                     body: item.message,
                     tag: 'blockl-' + item.id,
-                    icon: '/favicon.ico',
+                    icon: '/images/icon-192.png',
+                    badge: '/images/icon-192.png',
+                    renotify: true,
                 });
             } catch (e) {}
         }

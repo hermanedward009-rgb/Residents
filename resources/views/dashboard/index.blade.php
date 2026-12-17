@@ -4,6 +4,7 @@
     Welcome back, {{ auth()->user()->displayName() }}
 @endsection
 @section('content')
+@include('partials.christmas-countdown', ['decemberSeason' => now()->month === 12])
 @include('partials.round-completed-banner')
 <div class="dashboard-hero dashboard-welcome mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
     <div class="position-relative" style="z-index:1">

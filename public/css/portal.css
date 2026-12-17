@@ -407,6 +407,12 @@ body {
 }
 
 /* ——— Avatar & text ——— */
+.avatar-header-mobile {
+    border: 2px solid #fff;
+    box-shadow: var(--shadow-sm);
+    object-fit: cover;
+}
+
 .avatar {
     width: 46px;
     height: 46px;
@@ -2033,6 +2039,95 @@ body.portal-december {
 .pwa-install-icon img {
     border-radius: 0.85rem;
     box-shadow: 0 4px 14px rgba(15, 39, 68, 0.15);
+}
+
+/* ——— Christmas countdown & extra décor ——— */
+.christmas-countdown {
+    background: linear-gradient(125deg, #fff 0%, #fef2f2 40%, #f0fdf4 100%);
+    border: 1px solid rgba(185, 28, 28, 0.15) !important;
+    box-shadow: 0 10px 28px rgba(185, 28, 28, 0.08);
+}
+
+.christmas-countdown__tree {
+    font-size: 2.25rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(22, 101, 52, 0.25));
+    animation: portal-tree-wiggle 3.5s ease-in-out infinite;
+}
+
+@keyframes portal-tree-wiggle {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+}
+
+.christmas-countdown__unit {
+    min-width: 3.35rem;
+    text-align: center;
+    padding: 0.45rem 0.55rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(180deg, var(--navy-dark), var(--navy-mid));
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+}
+
+.christmas-countdown__unit span {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 800;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.christmas-countdown__unit small {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    opacity: 0.85;
+}
+
+.portal-festive-bunting {
+    pointer-events: none;
+    position: fixed;
+    top: 0.15rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1035;
+    display: flex;
+    gap: 0.65rem;
+    font-size: 1.1rem;
+    padding: 0.15rem 0.75rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 16px rgba(30, 58, 95, 0.1);
+    animation: portal-bunting-float 4s ease-in-out infinite;
+}
+
+@keyframes portal-bunting-float {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(3px); }
+}
+
+.portal-mobile-festive-bar__lights {
+    display: inline-block;
+    width: 2.5rem;
+    height: 0.35rem;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+    background: linear-gradient(90deg, #ef4444, #22c55e, #eab308, #3b82f6, #ef4444);
+    border-radius: 99px;
+    animation: portal-lights-shift 2s linear infinite;
+}
+
+@keyframes portal-lights-shift {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+}
+
+@media (max-width: 991.98px) {
+    .portal-festive-bunting {
+        display: none;
+    }
 }
 
 @media (display-mode: standalone) {
