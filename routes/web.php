@@ -21,9 +21,16 @@ use App\Http\Controllers\InternetController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\PwaAssetController;
 use App\Http\Controllers\ResidentDirectoryController;
 use App\Http\Controllers\ResidentReportController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/manifest.webmanifest', [PwaAssetController::class, 'manifest']);
+Route::get('/sw.js', [PwaAssetController::class, 'serviceWorker']);
+Route::get('/offline.html', [PwaAssetController::class, 'offline']);
+Route::get('/icons/{icon}', [PwaAssetController::class, 'icon'])
+    ->where('icon', 'icon-(192|512)\.png');
 
 Route::redirect('/', '/login');
 

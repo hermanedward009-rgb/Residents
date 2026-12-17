@@ -1,0 +1,33 @@
+{
+    "name": "Block L Residents",
+    "short_name": "Block L",
+    "description": "Block L Residents Portal — electricity, cleaning, chat, and community updates.",
+    "start_url": "/login",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#e8eef6",
+    "theme_color": "#0f2744",
+    "lang": "en",
+    "categories": ["lifestyle", "utilities"],
+    "icons": [
+        {
+            "src": "/icons/icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "/icons/icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}

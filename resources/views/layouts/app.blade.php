@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') — BLOCK L RESIDENTS PORTAL</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="/css/portal.css?v=19" rel="stylesheet">
+    <link href="/css/portal.css?v=20" rel="stylesheet">
     <meta name="theme-color" content="#0f2744">
+    @include('partials.pwa-head')
     @stack('styles')
 </head>
 @php
@@ -121,6 +122,7 @@
     </header>
 
     <main class="p-3 p-lg-4 portal-content">
+        @include('partials.pwa-install-panel')
         @if(session('success'))
             <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
                 {{ session('success') }}
@@ -167,6 +169,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/pwa-install.js?v=1" defer></script>
 <script src="/js/push.js?v=2"></script>
 <script src="/js/live-alerts.js?v=1"></script>
 <script>

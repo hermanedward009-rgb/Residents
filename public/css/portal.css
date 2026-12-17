@@ -1942,3 +1942,32 @@ body.portal-december {
         box-shadow: 4px 0 32px rgba(185, 28, 28, 0.2);
     }
 }
+
+/* ——— PWA install & standalone ——— */
+.pwa-install-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 55%, #eff6ff 100%);
+    border: 1px solid rgba(30, 58, 95, 0.12);
+    border-radius: var(--card-radius);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--shadow-sm);
+}
+
+.pwa-install-icon img {
+    border-radius: 0.85rem;
+    box-shadow: 0 4px 14px rgba(15, 39, 68, 0.15);
+}
+
+@media (display-mode: standalone) {
+    body.portal-app .portal-header {
+        padding-top: max(0.75rem, env(safe-area-inset-top, 0px));
+    }
+
+    body.portal-app .mobile-bottom-nav {
+        padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+    }
+
+    body.auth-split-body .auth-mockup-shell {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+}

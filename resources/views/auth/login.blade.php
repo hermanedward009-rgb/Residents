@@ -4,6 +4,8 @@
 <h1 class="auth-mockup-title mb-1">Sign in</h1>
 <p class="auth-mockup-lead mb-4">Use the email and password from your registration.</p>
 
+@include('partials.pwa-install-panel')
+
 @if(session('status'))
     <div class="alert alert-success small py-2">{{ session('status') }}</div>
 @endif
